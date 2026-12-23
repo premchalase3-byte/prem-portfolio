@@ -8,7 +8,6 @@
     "start": "next start",
     "lint": "eslint",
     "test:e2e": "playwright test",
-    "capture:header": "node scripts/capture-projects-header.mjs",
     "images:downscale": "node scripts/downscale-images.mjs"
   },
   "dependencies": {

@@ -51,7 +51,6 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run start` | Serve the production build           |
 | `npm run lint`  | Run ESLint                           |
 | `npm run test:e2e` | Run Playwright end-to-end tests   |
-| `npm run capture:header` | Regenerate the laptop-screen texture (`bg.jpg`) from the live Projects header — run after any recolor or header change |
 | `npm run images:downscale` | Downscale project images with sharp |
 
 ## Configuration

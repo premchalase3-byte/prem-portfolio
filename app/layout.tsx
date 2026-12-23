@@ -88,7 +88,7 @@ export default function RootLayout({
   // JS download, shortens the preloader's wall time on cold loads.
   preload("/assets/hardware_laptop.glb", { as: "fetch", crossOrigin: "anonymous" });
   // crossOrigin must match THREE's loaders (anonymous) or the preloaded
-  // response has a different credentials mode and both textures download twice.
+  // response has a different credentials mode and the texture downloads twice.
   preload("/assets/textures/Mac Keyboard.jpg", {
     as: "image",
     crossOrigin: "anonymous",
