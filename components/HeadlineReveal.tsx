@@ -48,12 +48,16 @@ export default function HeadlineReveal() {
           /* Hidden state — clipped behind a bottom mask, nudged down */
           gsap.set(lines, { clipPath: "inset(0 0 110% 0)", yPercent: 8 });
 
+          /* The laptop dissolves into the Projects header, starting when it
+             reaches ~54%. The two must already match by then, so this one
+             finishes earlier and does not trail the scroll. */
+          const meetsLaptop = header.closest(".sd-header") !== null;
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: header,
               start: "top 92%",
-              end: "top 48%",
-              scrub: 1,
+              end: meetsLaptop ? "top 64%" : "top 48%",
+              scrub: meetsLaptop ? true : 1,
             },
           });
           if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);

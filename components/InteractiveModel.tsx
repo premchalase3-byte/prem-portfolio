@@ -51,21 +51,11 @@ function clearLaptopAssets() {
 }
 
 useGLTF.preload(LAPTOP_URL, DRACO_DECODER_PATH, true, resetStaleDecoder);
-/* bg.jpg is CPU-only (drawn into the boot canvas — never GPU-sampled), so it
-   loads via ImageLoader instead of useTexture: same DefaultLoadingManager
-   registration (the PreLoader manifest gate DEPENDS on that — see
-   PreLoader.tsx header), no ~27MB dead GPU upload. Module scope so the fetch
-   + manifest registration start at exactly the same time as before. */
-let bgImage: HTMLImageElement | null = null;
-const bgImagePromise =
-  typeof window === "undefined"
-    ? null
-    : new THREE.ImageLoader().loadAsync("/assets/textures/bg.jpg").then((img) => { bgImage = img; return img; }).catch(() => null);
 useTexture.preload(KEYBOARD_URL);
 
 /* ── Boot-screen canvas dimensions ── */
-const BOOT_W = 1536;
-const BOOT_H = 987;
+const BOOT_W = 2304;
+const BOOT_H = 1480;
 
 /* ── Phase thresholds (hero scroll progress, 0→1) ── */
 const BOOT_P1 = 0.27;
@@ -74,6 +64,27 @@ const BOOT_P2 = 0.50;
 const BOOT_P3 = 0.62;
 
 const COVER_OVERSHOOT = 0.90;
+
+/* ── The laptop's lit screen face, lid open, measured from the GLB ──
+   World space with the container at its settled rotation (x: 0.1577). */
+const FACE_CY = 0.6879;
+const FACE_FRONT_Z = -1.153;
+const FACE_HALF_W = 1.4766;
+const FACE_HALF_H = 0.9485;
+// Texture coordinate = world coordinate × scale + offset
+const FACE_U = { scale: 0.33587, offset: 0.50154 };
+const FACE_V = { scale: -0.51731, offset: 0.85319 };
+
+const HALF_FOV_TAN = Math.tan(THREE.MathUtils.degToRad(45 / 2));
+
+/* Camera distance from the screen face at the end of the zoom. */
+function coverDistance(width: number, height: number): number {
+  const aspect = width / Math.max(1, height);
+  return (
+    Math.min(FACE_HALF_H / HALF_FOV_TAN, FACE_HALF_W / (aspect * HALF_FOV_TAN)) *
+    COVER_OVERSHOOT
+  );
+}
 
 // Length (in vh of scroll) of the velocity-matched, pixel-locked dissolve
 function cappedDpr(): number {
@@ -86,29 +97,87 @@ const MATCH_WINDOW_VH = 10;
    BOOT SCREEN
 
    The texture holds one finished picture, the Projects header, and is
-   uploaded once. What moves on the screen (the spinner and the header's
+   uploaded once per window size. What moves on the screen (the spinner and the header's
    fade-in) is composited in the material's shader from a few uniforms.
    Redrawing the canvas and re-uploading it for every frame of the spinner
    is what used to drop the hero to a quarter of the display's frame rate.
    ───────────────────────────────────────────────────────────────────── */
-function drawBootHeader(
-  ctx: CanvasRenderingContext2D,
-  image: HTMLImageElement | null,
-): void {
+function clearBootHeader(ctx: CanvasRenderingContext2D): void {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#0D0B09";
   ctx.fillRect(0, 0, BOOT_W, BOOT_H);
-  if (!image || !image.naturalWidth || !image.naturalHeight) return;
+}
 
-  const w = image.naturalWidth;
-  const h = image.naturalHeight;
-  const scale = Math.max(BOOT_W / w, BOOT_H / h) * COVER_OVERSHOOT;
-  ctx.drawImage(
-    image,
-    (BOOT_W - w * scale) / 2,
-    (BOOT_H - h * scale) / 2,
-    w * scale,
-    h * scale,
+/* Draws the real Projects header, from its measured position on the page,
+   where the zoomed-in camera will show it at exactly that position and size.
+   Measuring rather than using a fixed picture is what keeps the dissolve
+   aligned: the header is laid out differently at every window size. */
+function drawBootHeader(
+  ctx: CanvasRenderingContext2D,
+  section: HTMLElement,
+  width: number,
+  height: number,
+): void {
+  clearBootHeader(ctx);
+  const header = section.querySelector<HTMLElement>(".sd-header .ed-header");
+  if (!header || !section.offsetWidth) return;
+
+  // Page px, relative to the section's top-left corner → texture px
+  const worldPerPx = (2 * coverDistance(width, height) * HALF_FOV_TAN) / height;
+  ctx.setTransform(
+    worldPerPx * FACE_U.scale * BOOT_W,
+    0,
+    0,
+    -worldPerPx * FACE_V.scale * BOOT_H,
+    (FACE_U.offset - (width / 2) * worldPerPx * FACE_U.scale) * BOOT_W,
+    (FACE_V.offset + (FACE_CY + (height / 2) * worldPerPx) * FACE_V.scale) * BOOT_H,
   );
+
+  // The section is scaled while it sits behind the next one
+  const origin = section.getBoundingClientRect();
+  const scale = origin.width / section.offsetWidth;
+  const place = (rect: DOMRect, shiftY: number) => ({
+    x: (rect.left - origin.left) / scale,
+    y: (rect.top - origin.top) / scale - shiftY,
+    w: rect.width / scale,
+    h: rect.height / scale,
+  });
+  // HeadlineReveal holds both lines a little low until they are scrolled to
+  const shiftOf = (line: Element | null) =>
+    line ? new DOMMatrixReadOnly(getComputedStyle(line).transform).m42 : 0;
+
+  const row = header.querySelector<HTMLElement>(".ed-header-row");
+  if (row) {
+    const { borderBottomColor, borderBottomWidth } = getComputedStyle(row);
+    const line = parseFloat(borderBottomWidth);
+    const box = place(row.getBoundingClientRect(), shiftOf(row));
+    ctx.fillStyle = borderBottomColor;
+    ctx.fillRect(box.x, box.y + box.h - line, box.w, line);
+  }
+
+  // One glyph at a time, so letter-spacing and kerning come from the page
+  const walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  ctx.textBaseline = "alphabetic";
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (!node.parentElement) continue;
+    const style = getComputedStyle(node.parentElement);
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    ctx.fillStyle = style.color;
+    const upper = style.textTransform === "uppercase";
+    const shiftY = shiftOf(node.parentElement.closest(".ed-header-row, .ed-heading"));
+    for (let i = 0; i < node.data.length; i++) {
+      if (!node.data[i].trim()) continue;
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const glyph = place(range.getBoundingClientRect(), shiftY);
+      const text = upper ? node.data[i].toUpperCase() : node.data[i];
+      const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } =
+        ctx.measureText(text);
+      ctx.fillText(text, glyph.x, glyph.y + (glyph.h - up - down) / 2 + up);
+    }
+  }
 }
 
 interface BootUniforms {
@@ -235,15 +304,13 @@ function LaptopScene({
     canvas.width  = BOOT_W;
     canvas.height = BOOT_H;
     const ctx = canvas.getContext("2d")!;
-    drawBootHeader(ctx, bgImage);
+    clearBootHeader(ctx);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.flipY       = false;
     tex.colorSpace  = THREE.SRGBColorSpace;
-    // No mips: the screen is viewed ≥ native scale in every detail-bearing
-    // phase, so mip filtering buys nothing.
-    tex.generateMipmaps = false;
-    tex.minFilter       = THREE.LinearFilter;
+    // The header fades in while the screen is still small, so it needs mips.
+    tex.anisotropy  = 4;
     const uniforms: BootUniforms = {
       uBootHeader: { value: 0 },
       uBootDots: { value: 0 },
@@ -256,18 +323,19 @@ function LaptopScene({
     return () => { boot.tex.dispose(); };
   }, [boot]);
 
-  /* bgImage loads async off the module-scope ImageLoader (see top of file),
-     so it may only arrive after the texture was first drawn. */
+  /* Redrawn when the window changes size, and once the web fonts are in. */
   useEffect(() => {
-    let cancelled = false;
-    bgImagePromise?.then(() => {
-      if (cancelled) return;
-      drawBootHeader(boot.ctx, bgImage);
+    const draw = () => {
+      const section = portfolioSectionRef?.current;
+      if (!section) return;
+      drawBootHeader(boot.ctx, section, size.width, size.height);
       boot.tex.needsUpdate = true;
       invalidate();
-    });
-    return () => { cancelled = true; };
-  }, [boot, invalidate]);
+    };
+    draw();
+    document.fonts.addEventListener("loadingdone", draw);
+    return () => document.fonts.removeEventListener("loadingdone", draw);
+  }, [boot, invalidate, portfolioSectionRef, size.height, size.width]);
 
   /* ── Texture mapping & material calibrations ── */
   useMemo(() => {
@@ -367,25 +435,15 @@ function LaptopScene({
       { x: 0.1577, y: 0, z: 0, duration: 0.267, ease: "power2.inOut" },
       0
     );
-    const FACE_CY      = 0.6879;
-    const FACE_FRONT_Z = -0.8689;
-    const FACE_HALF_W  = 1.4766;
-    const FACE_HALF_H  = 0.9485;
-    const coverZ = () => {
-      const t      = Math.tan(THREE.MathUtils.degToRad(45 / 2));
-      const aspect = sizeRef.current.width / Math.max(1, sizeRef.current.height);
-      const d = Math.min(FACE_HALF_H / t, FACE_HALF_W / (aspect * t)) * COVER_OVERSHOOT;
-      return FACE_FRONT_Z + d;
-    };
+    const coverZ = () =>
+      FACE_FRONT_Z + coverDistance(sizeRef.current.width, sizeRef.current.height);
     /* World-units of ONE viewport-height at the screen plane when the camera
        sits at coverZ — converts scroll vh into camera-Y drift so the on-screen
        capture can translate up at exactly 1:1 with the page during the
        matched handoff window. Function-based (invalidateOnRefresh re-evaluates
        on resize), like coverZ. */
-    const vhWorld = () => {
-      const dist = coverZ() - FACE_FRONT_Z;
-      return 2 * dist * Math.tan(THREE.MathUtils.degToRad(45 / 2));
-    };
+    const vhWorld = () =>
+      2 * coverDistance(sizeRef.current.width, sizeRef.current.height) * HALF_FOV_TAN;
     /* z: the dolly — settles fully before the matched window (zero radial flow
        at the swap). */
     tl.fromTo(

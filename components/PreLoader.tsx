@@ -26,12 +26,11 @@ import { visibleTimeout } from "../lib/visibleTimeout";
    │                                                              │
    │ useProgress reads THREE.DefaultLoadingManager, which is      │
    │ GLOBAL, not per-Canvas. This loader only sees the heavy      │
-   │ assets (hardware_laptop.glb + keyboard texture + bg.jpg)     │
+   │ assets (hardware_laptop.glb + its decoder + keyboard texture)│
    │ because the main 3D scene (InteractiveModel) mounts          │
    │ CONCURRENTLY as a sibling underneath this overlay in         │
-   │ app/page.tsx, loading via useGLTF/useTexture (bg.jpg via a   │
-   │ bare THREE.ImageLoader — CPU-only, never GPU-sampled) into   │
-   │ that same global manager.                                    │
+   │ app/page.tsx, loading via useGLTF/useTexture into that same  │
+   │ global manager.                                              │
    │                                                              │
    │ If the 3D scene is ever lazy-mounted AFTER the preloader     │
    │ finishes, useProgress sees nothing, the manifest stays       │
@@ -68,7 +67,7 @@ const READY_LINE = "> SYSTEM READY. [OK]";
 const MOBILE_BOOT_LINES = [
   "> FETCHING: hardware_laptop.glb ... [OK]",
   "> FETCHING: Mac Keyboard.jpg ... [OK]",
-  "> FETCHING: bg.jpg ... [OK]",
+  "> FETCHING: draco_decoder.wasm ... [OK]",
   READY_LINE,
 ];
 const MOBILE_BOOT_MS = 1700;   // synthetic progress ceiling (~1.6-2s to "100%")

@@ -89,7 +89,6 @@ export default function RootLayout({
   preload("/assets/hardware_laptop.glb", { as: "fetch", crossOrigin: "anonymous" });
   // crossOrigin must match THREE's loaders (anonymous) or the preloaded
   // response has a different credentials mode and both textures download twice.
-  preload("/assets/textures/bg.jpg", { as: "image", crossOrigin: "anonymous" });
   preload("/assets/textures/Mac Keyboard.jpg", {
     as: "image",
     crossOrigin: "anonymous",

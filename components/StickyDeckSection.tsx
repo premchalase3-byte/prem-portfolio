@@ -1119,9 +1119,9 @@ export default function StickyDeckSection({
       style={{ opacity: 0, pointerEvents: "none" }}
     >
       {/* ── Section header — standalone full-viewport page.
-             PIXEL-CAPTURED into the laptop's WebGL screen texture
-             (app/assets-render/projects-header) and crossfaded into this
-             DOM at the hero→projects handoff. Do not alter markup/copy. ── */}
+             InteractiveModel draws this header onto the laptop's screen
+             (drawBootHeader reads .ed-header's text, fonts and rule line)
+             and crossfades into it at the hero→projects handoff. ── */}
       <div className="container sd-header">
         <header className="ed-header">
           <div className="ed-header-row">
