@@ -25,6 +25,31 @@ const INLINE_TILES = 3;
 /* Space an opened row keeps from the top edge, clear of the nav pill */
 const MORE_WORK_NAV_CLEARANCE = 104;
 
+/* Outlasts the 0.42s in-flow panel transition in evolution.css. */
+const ROW_HOLD_MS = 600;
+
+/* Keeps a row at the same height on screen while the panels around it open
+   and close. Touching or scrolling hands control straight back. */
+function holdRowInPlace(row: HTMLElement, top: number): () => void {
+  const target = Math.max(top, MORE_WORK_NAV_CLEARANCE);
+  const until = performance.now() + ROW_HOLD_MS;
+  const interrupts = ["touchstart", "wheel", "keydown"] as const;
+  let frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    interrupts.forEach((type) => window.removeEventListener(type, stop));
+  };
+  const step = () => {
+    const drift = row.getBoundingClientRect().top - target;
+    if (Math.abs(drift) >= 1) window.scrollBy({ top: drift, behavior: "instant" });
+    if (performance.now() < until) frame = requestAnimationFrame(step);
+    else stop();
+  };
+  interrupts.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+  step();
+  return stop;
+}
+
 /* ─── Accent hues per project ─────────────────────────────────────── */
 const CARD_HUES: Record<string, string> = {
   recoup:           "158, 42%, 50%",  /* green (01) */
@@ -757,6 +782,8 @@ export default function StickyDeckSection({
      dwell timer, the intent gates, the pin concept, and the two
      competing interaction models in one go. */
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  /* Where the row was on screen when it was pressed */
+  const pressedRowTopRef = useRef(0);
 
   /* NB: expanding a row used to change document height, which moved
      .sd-outro — and with it the boundary-0 CRT trigger — while scrollY
@@ -793,8 +820,16 @@ export default function StickyDeckSection({
         if (lenis) lenis.scrollTo(top, { duration: 0.5, easing: sineInOut });
         else window.scrollTo({ top });
       }
+      return () => observer.disconnect();
     }
-    return () => observer.disconnect();
+
+    /* In flow (touch), closing a panel above pulls this row up with it. */
+    const row = item.querySelector<HTMLElement>(".more-work-row");
+    const release = row ? holdRowInPlace(row, pressedRowTopRef.current) : undefined;
+    return () => {
+      release?.();
+      observer.disconnect();
+    };
   }, [expandedId, sectionRef]);
 
   /* Esc closes the open row. The lightbox owns Esc while it is up. */
@@ -1261,7 +1296,11 @@ export default function StickyDeckSection({
                     className="more-work-row"
                     aria-expanded={expanded}
                     aria-controls={panelId}
-                    onClick={() => setExpandedId(expanded ? null : project.id)}
+                    onClick={(event) => {
+                      pressedRowTopRef.current =
+                        event.currentTarget.getBoundingClientRect().top;
+                      setExpandedId(expanded ? null : project.id);
+                    }}
                   >
                     <span className="more-work-index mono">{pad(index + 4)}</span>
                     <span className="more-work-title">
