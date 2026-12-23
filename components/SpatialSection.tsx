@@ -81,6 +81,7 @@ export default function SpatialSection({
 
       try {
         mm.add(IMMERSIVE_SCROLL_MEDIA_QUERY, () => {
+          let entrance: gsap.core.Timeline | undefined;
           try {
             const timeline = gsap.timeline({
               defaults: { ease: "none" },
@@ -154,6 +155,21 @@ export default function SpatialSection({
                 phase.travel - 38,
               );
             } else {
+              /* Reveals while the sheet is still sliding over Building, whose
+                 content has faded by then. Waiting for the sheet to reach the
+                 top left about a third of a screen of scroll with nothing on
+                 it. The exit below keeps its own place on the runway. */
+              entrance = gsap.timeline({
+                defaults: { ease: "none" },
+                scrollTrigger: {
+                  trigger: runway,
+                  start: "top 60%",
+                  end: "top 10%",
+                  scrub: 1,
+                  invalidateOnRefresh: true,
+                },
+              });
+
               gsap.set(content, {
                 opacity: 0,
                 clipPath: "inset(100% 0 0 0)",
@@ -164,7 +180,7 @@ export default function SpatialSection({
                 yPercent: 6,
               });
 
-              timeline.to(
+              entrance.to(
                 content,
                 {
                   opacity: 1,
@@ -175,7 +191,7 @@ export default function SpatialSection({
                 },
                 0,
               );
-              timeline.to(
+              entrance.to(
                 reveals,
                 {
                   clipPath: "inset(-20% -20% -20% -20%)",
@@ -200,8 +216,10 @@ export default function SpatialSection({
             }
 
             return () => {
-              timeline.scrollTrigger?.kill();
-              timeline.kill();
+              [timeline, entrance].forEach((tl) => {
+                tl?.scrollTrigger?.kill();
+                tl?.kill();
+              });
               exposeCompleteContent(content, completeTargets);
             };
           } catch {
