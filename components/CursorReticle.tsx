@@ -21,10 +21,12 @@ const SNAP = 0.3; // lock/unlock lerp factor (~150ms convergence at 60fps)
 const DOT = 0.45; // dot lerp — tighter than the box; it's the precision layer
 const EPS = 0.05; // settle threshold below which the loop parks
 const SCRAMBLE_MS = 250;
+const MIN_FRAME = 56; // let go once less than this much of a covered target shows (px)
 /* Same glyph set as HoverScrambleText so the label decode reads as one system */
 const CHARS = "!<>-_\\/[]{}~=+*^?#_";
 
-type Match = { el: Element; label: string; conf: string };
+/* `cover` is the sheet that slides up over the target as you scroll on. */
+type Match = { el: Element; label: string; conf: string; cover?: Element | null };
 
 /* Stable pseudo-confidence per target so cards read as individually "detected"
    (0.91–0.98) instead of sharing one copy-pasted number. */
@@ -50,7 +52,8 @@ function resolveTarget(from: Element): Match | null {
     const label = card.getAttribute("data-cursor-label") || "TARGET";
     consider(card, label, confidenceFor(card.getAttribute("data-project-id") || label));
   }
-  consider(from.closest(".gravity-pit"), "DRAG", "0.88");
+  const pit = from.closest(".gravity-pit");
+  consider(pit, "DRAG", "0.88");
   consider(from.closest('a[href*="_Resume.pdf"]'), "RESUME", "1.00");
   /* data-cursor-ignore opts a control out of the generic matcher — used for
      large zone-like triggers (the card image's lightbox role="button") that
@@ -59,7 +62,12 @@ function resolveTarget(from: Element): Match | null {
   if (generic && !generic.hasAttribute("data-cursor-ignore")) {
     consider(generic, "LINK", "1.00");
   }
-  return best;
+  /* Assigned inside `consider`, which narrowing can't see */
+  const match = best as Match | null;
+  if (match && match.el === pit) {
+    match.cover = pit.closest("[data-stack]")?.nextElementSibling;
+  }
+  return match;
 }
 
 export default function CursorReticle() {
@@ -106,20 +114,30 @@ function Reticle() {
     const box = { x: -100 - IDLE / 2, y: -100 - IDLE / 2, w: IDLE, h: IDLE };
     const dot = { x: -100, y: -100 };
     let lock: Match | null = null;
+    let framing = false;
+    const setFraming = (next: boolean) => {
+      if (next === framing) return;
+      framing = next;
+      root.classList.toggle("is-locked", next);
+    };
     let running = false;
     let scrambleRaf = 0;
 
     const tick = () => {
       let tx: number, ty: number, tw: number, th: number, f: number;
-      if (lock) {
-        /* Re-measure every frame while locked so the frame stays glued to the
-           target through Lenis scroll and layout shifts. One rect read on one
-           element per frame — same budget CometCard already spends. */
-        const r = lock.el.getBoundingClientRect();
+      /* Re-measure every frame while locked so the frame stays glued to the
+         target through Lenis scroll and layout shifts. One rect read per
+         frame (two with a cover) — same budget CometCard already spends. */
+      const r = lock?.el.getBoundingClientRect();
+      const coverTop = lock?.cover?.getBoundingClientRect().top ?? Infinity;
+      if (r) setFraming(coverTop >= r.bottom || coverTop - r.top >= MIN_FRAME);
+      if (r && framing) {
+        const covered = coverTop < r.bottom;
         tx = r.left - PAD;
         ty = r.top - PAD;
         tw = r.width + PAD * 2;
-        th = r.height + PAD * 2;
+        /* The frame ends where the next section begins */
+        th = covered ? coverTop - r.top + PAD : r.height + PAD * 2;
         f = SNAP;
       } else {
         tx = pointer.x - IDLE / 2;
@@ -213,7 +231,7 @@ function Reticle() {
       if (match?.el === lock?.el) return;
       lock = match;
       if (match) {
-        root.classList.add("is-locked");
+        setFraming(true);
         /* Label placement, decided once per lock: inside the frame for tall
            targets (never overlaps content outside the box — e.g. the Skills
            paragraph above the gravity pit), below the box for small targets
@@ -224,7 +242,8 @@ function Reticle() {
         root.classList.toggle("is-below", r.height < 120 && r.top < 56);
         scrambleIn(`[ ${match.label.toUpperCase()} · ${match.conf} ]`);
       } else {
-        root.classList.remove("is-locked", "is-inside", "is-below");
+        setFraming(false);
+        root.classList.remove("is-inside", "is-below");
         cancelAnimationFrame(scrambleRaf);
         label.textContent = "";
       }
@@ -235,7 +254,8 @@ function Reticle() {
     const onOut = (e: PointerEvent) => {
       if (e.relatedTarget === null) {
         lock = null;
-        root.classList.remove("is-visible", "is-locked", "is-inside", "is-below");
+        setFraming(false);
+        root.classList.remove("is-visible", "is-inside", "is-below");
         label.textContent = "";
       }
     };
