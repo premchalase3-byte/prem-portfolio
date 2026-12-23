@@ -10,6 +10,26 @@ import { IMMERSIVE_SCROLL_MEDIA_QUERY } from "../lib/mediaQueries";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/* Wheel feel. Every wheel event restarts Lenis' tween, so a fixed
+   ease-out jumps to top speed on each notch (a kick) and a fixed
+   ease-in would stall between notches. Instead each restart gets a
+   critically damped spring curve that begins at the speed the page is
+   already moving: a gentle ramp from rest, continuous while scrolling. */
+const WHEEL_DURATION = 0.8;
+const WHEEL_STIFFNESS = 12;
+/* One mouse notch travels 80px instead of the native 100px. */
+const WHEEL_MULTIPLIER = 0.8;
+
+const SPRING_DECAY = WHEEL_STIFFNESS * WHEEL_DURATION;
+
+/* entrySlope is the starting speed in tween units (total distance per
+   duration). Capping it at SPRING_DECAY is what rules out overshoot. */
+const springEase = (entrySlope: number) => {
+  const slope = Math.max(0, Math.min(SPRING_DECAY, entrySlope));
+  return (t: number) =>
+    1 - (1 + (SPRING_DECAY - slope) * t) * Math.exp(-SPRING_DECAY * t);
+};
+
 export default function SmoothScroll({
   children,
 }: {
@@ -20,11 +40,25 @@ export default function SmoothScroll({
      * Drive Lenis from the GSAP ticker so ScrollTrigger's scrub values
      * remain frame-perfect with the eased scroll position.
      */
+    let velocity = 0; // px per second, sampled per frame below
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t: number) =>
-        Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: WHEEL_DURATION,
+      easing: springEase(0),
       smoothWheel: true,
+      wheelMultiplier: WHEEL_MULTIPLIER,
+      /* Runs just before Lenis starts the tween for this wheel event. A
+         new function each time leaves any running tween's curve alone. */
+      virtualScroll: ({ deltaY }) => {
+        const target = Math.max(
+          0,
+          Math.min(lenis.limit, lenis.targetScroll + deltaY),
+        );
+        const distance = target - lenis.animatedScroll;
+        lenis.options.easing = springEase(
+          distance ? (velocity * WHEEL_DURATION) / distance : 0,
+        );
+        return true;
+      },
       // The chapter coordinator owns every in-page destination.
       anchors: false,
       allowNestedScroll: true,
@@ -32,8 +66,12 @@ export default function SmoothScroll({
 
     setLenis(lenis);
     lenis.on("scroll", ScrollTrigger.update);
-    const tickerFn = (time: number) => {
+    const tickerFn = (time: number, deltaTime: number) => {
+      const before = lenis.animatedScroll;
       lenis.raf(time * 1000);
+      velocity = deltaTime
+        ? ((lenis.animatedScroll - before) / deltaTime) * 1000
+        : 0;
     };
     gsap.ticker.add(tickerFn);
     gsap.ticker.lagSmoothing(0);
