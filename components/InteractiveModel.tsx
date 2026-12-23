@@ -83,84 +83,95 @@ function cappedDpr(): number {
 const MATCH_WINDOW_VH = 10;
 
 /* ─────────────────────────────────────────────────────────────────────
-   BOOT-SCREEN DRAWING — pure function, called from useFrame.
+   BOOT SCREEN
+
+   The texture holds one finished picture, the Projects header, and is
+   uploaded once. What moves on the screen (the spinner and the header's
+   fade-in) is composited in the material's shader from a few uniforms.
+   Redrawing the canvas and re-uploading it for every frame of the spinner
+   is what used to drop the hero to a quarter of the display's frame rate.
    ───────────────────────────────────────────────────────────────────── */
-function drawBootScreen(
+function drawBootHeader(
   ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement | null,
+): void {
+  ctx.fillStyle = "#0D0B09";
+  ctx.fillRect(0, 0, BOOT_W, BOOT_H);
+  if (!image || !image.naturalWidth || !image.naturalHeight) return;
+
+  const w = image.naturalWidth;
+  const h = image.naturalHeight;
+  const scale = Math.max(BOOT_W / w, BOOT_H / h) * COVER_OVERSHOOT;
+  ctx.drawImage(
+    image,
+    (BOOT_W - w * scale) / 2,
+    (BOOT_H - h * scale) / 2,
+    w * scale,
+    h * scale,
+  );
+}
+
+interface BootUniforms {
+  uBootHeader: { value: number };
+  uBootDots: { value: number };
+  uBootAngle: { value: number };
+}
+
+/* Blends in sRGB, as the 2D canvas did, so the fades keep the same curve. */
+const BOOT_FRAGMENT = /* glsl */ `
+  #include <emissivemap_fragment>
+  {
+    vec3 boot = vec3(13.0, 11.0, 9.0) / 255.0;
+    vec3 header = sRGBTransferOETF(texture2D(emissiveMap, vEmissiveMapUv)).rgb;
+    boot = mix(boot, header, uBootHeader);
+
+    vec2 fromCentre = (vEmissiveMapUv - 0.5) * vec2(${BOOT_W}.0, ${BOOT_H}.0);
+    float edge = fwidth(fromCentre.x) * 0.75;
+    if (uBootDots > 0.0) {
+      vec2 spoke = vec2(cos(uBootAngle), sin(uBootAngle));
+      for (int i = 0; i < 8; i++) {
+        float t = float(i) / 8.0;
+        vec2 dotCentre = spoke * ${(BOOT_H * 0.065).toFixed(3)};
+        float radius = ${(BOOT_H * 0.012).toFixed(3)};
+        float cover = 1.0 - smoothstep(radius - edge, radius + edge, distance(fromCentre, dotCentre));
+        boot = mix(boot, vec3(1.0), cover * uBootDots * (0.15 + 0.85 * pow(t, 1.5)));
+        spoke = vec2(spoke.x - spoke.y, spoke.x + spoke.y) * 0.70710678;
+      }
+    }
+    totalEmissiveRadiance = emissive * sRGBTransferEOTF(vec4(boot, 1.0)).rgb;
+  }
+`;
+
+function installBootShader(material: THREE.Material, uniforms: BootUniforms) {
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nuniform float uBootHeader;\nuniform float uBootDots;\nuniform float uBootAngle;",
+      )
+      .replace("#include <emissivemap_fragment>", BOOT_FRAGMENT);
+  };
+  material.customProgramCacheKey = () => "boot-screen";
+}
+
+function updateBootUniforms(
+  uniforms: BootUniforms,
   progress: number,
   clockTime: number,
-  bgImage: HTMLImageElement | ImageBitmap | null,
   prefersReduced: boolean,
 ): void {
-  const W = BOOT_W;
-  const H = BOOT_H;
+  // Phase 1: spinning dots (BOOT_P1 to BOOT_P2)
+  const dp = (progress - BOOT_P1) / (BOOT_P2 - BOOT_P1);
+  uniforms.uBootDots.value =
+    prefersReduced || dp < 0 || dp >= 1
+      ? 0
+      : Math.min(1, dp / 0.15) * (1 - Math.max(0, (dp - 0.85) / 0.15));
+  uniforms.uBootAngle.value = (clockTime * 2.5) % (Math.PI * 2);
 
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#0D0B09";
-  ctx.fillRect(0, 0, W, H);
-
-  if (progress <= 0) return;
-
-  // ── Phase 1: spinning-dots (BOOT_P1–BOOT_P2) ──────────────────────
-  if (!prefersReduced && progress >= BOOT_P1 && progress < BOOT_P2) {
-    const dp = (progress - BOOT_P1) / (BOOT_P2 - BOOT_P1);
-    const fadeIn  = Math.min(1, dp / 0.15);
-    const fadeOut = 1 - Math.min(1, Math.max(0, (dp - 0.85) / 0.15));
-    const alpha   = fadeIn * fadeOut;
-
-    if (alpha > 0) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      const cx   = W / 2;
-      const cy   = H / 2;
-      const ring = Math.min(W, H) * 0.065;
-      const dr   = Math.min(W, H) * 0.012;
-      const N    = 8;
-      const angle = clockTime * 2.5;
-
-      for (let i = 0; i < N; i++) {
-        const t  = i / N;
-        const da = 0.15 + 0.85 * Math.pow(t, 1.5);
-        const a  = t * Math.PI * 2 + angle;
-
-        ctx.beginPath();
-        ctx.arc(cx + Math.cos(a) * ring, cy + Math.sin(a) * ring, dr, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${da})`;
-        ctx.fill();
-      }
-
-      ctx.restore();
-    }
-    return;
-  }
-
-  // ── Phase 2: header bitmap fade-in (BOOT_P2–BOOT_P3) ──────────────
-  if (progress >= BOOT_P2 && bgImage) {
-    const raw = (progress - BOOT_P2) / (BOOT_P3 - BOOT_P2);
-    const t   = Math.max(0, Math.min(1, raw));
-    const alpha = t * t * (3 - 2 * t);
-
-    if (alpha <= 0) return;
-
-    const imgW = "naturalWidth" in bgImage
-      ? (bgImage as HTMLImageElement).naturalWidth
-      : (bgImage as ImageBitmap).width;
-    const imgH = "naturalHeight" in bgImage
-      ? (bgImage as HTMLImageElement).naturalHeight
-      : (bgImage as ImageBitmap).height;
-
-    if (imgW > 0 && imgH > 0) {
-      const scale = Math.max(W / imgW, H / imgH) * COVER_OVERSHOOT;
-      const dx    = (W - imgW * scale) / 2;
-      const dy    = (H - imgH * scale) / 2;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(bgImage as CanvasImageSource, dx, dy, imgW * scale, imgH * scale);
-      ctx.restore();
-    }
-  }
+  // Phase 2: header fade-in (BOOT_P2 to BOOT_P3)
+  const t = Math.max(0, Math.min(1, (progress - BOOT_P2) / (BOOT_P3 - BOOT_P2)));
+  uniforms.uBootHeader.value = t * t * (3 - 2 * t);
 }
 
 /* ─────────────────────────────────────────────────────────────────────
@@ -205,7 +216,6 @@ function LaptopScene({
   sizeRef.current = size;
 
   const bootProgressRef     = useRef(0);
-  const lastBootProgressRef = useRef(-1);
   // Timestamp of the last scroll event — kept only as a short jitter grace now;
   // the demand loop is really held open by the scrub tween's own activity below.
   const scrollSettleRef     = useRef(0);
@@ -225,38 +235,39 @@ function LaptopScene({
     canvas.width  = BOOT_W;
     canvas.height = BOOT_H;
     const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#0D0B09";
-    ctx.fillRect(0, 0, BOOT_W, BOOT_H);
+    drawBootHeader(ctx, bgImage);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.flipY       = false;
     tex.colorSpace  = THREE.SRGBColorSpace;
-    // No mips: −33% GPU memory and no per-upload mip-chain regen (the dots
-    // phase uploads per frame) — the screen is viewed ≥ native scale in every
-    // detail-bearing phase, so mip filtering buys nothing.
+    // No mips: the screen is viewed ≥ native scale in every detail-bearing
+    // phase, so mip filtering buys nothing.
     tex.generateMipmaps = false;
     tex.minFilter       = THREE.LinearFilter;
-    return { canvas, ctx, tex };
+    const uniforms: BootUniforms = {
+      uBootHeader: { value: 0 },
+      uBootDots: { value: 0 },
+      uBootAngle: { value: 0 },
+    };
+    return { ctx, tex, uniforms };
   }, []);
 
   useEffect(() => {
     return () => { boot.tex.dispose(); };
   }, [boot]);
 
-  /* bgImage loads async off the module-scope ImageLoader (see top of file).
-     If it resolves AFTER the useFrame's drawKey change-detection has already
-     latched onto a constant key (e.g. playhead parked mid-phase-2 with no new
-     scroll), the header would stay undrawn until the next key change. Force
-     one redraw once the image is actually available. */
+  /* bgImage loads async off the module-scope ImageLoader (see top of file),
+     so it may only arrive after the texture was first drawn. */
   useEffect(() => {
     let cancelled = false;
     bgImagePromise?.then(() => {
       if (cancelled) return;
-      lastBootProgressRef.current = -1;
+      drawBootHeader(boot.ctx, bgImage);
+      boot.tex.needsUpdate = true;
       invalidate();
     });
     return () => { cancelled = true; };
-  }, [invalidate]);
+  }, [boot, invalidate]);
 
   /* ── Texture mapping & material calibrations ── */
   useMemo(() => {
@@ -274,6 +285,7 @@ function LaptopScene({
       materials.Image.toneMapped       = false;
       materials.Image.metalness        = 0;
       materials.Image.roughness        = 1;
+      installBootShader(materials.Image, boot.uniforms);
       materials.Image.needsUpdate      = true;
     }
     if (materials.Screen) {
@@ -295,7 +307,7 @@ function LaptopScene({
       materials.Keyboard.roughness = 0.5;
       materials.Keyboard.metalness = 0.1;
     }
-  }, [keyboardTex, materials, boot.tex]);
+  }, [keyboardTex, materials, boot]);
 
   useGSAP(() => {
     if (!globalContainerRef.current || !lidHingeGroupRef.current) return;
@@ -305,7 +317,7 @@ function LaptopScene({
     /* Hero scrub timeline, keyed to #hero scroll progress 0→1:
          0     – 0.267  entry — lid opens, laptop swings/slides into frame
          0.27  – 0.62   boot — spinner, then header bitmap fades in on the
-                         virtual screen (see drawBootScreen phases)
+                         virtual screen (see updateBootUniforms)
          0.62  – 0.9667 dolly — camera zooms/pans to the cover-framed screen
          0.9667– 1.0    matched window — camera drifts the remaining
                          MATCH_WINDOW_VH so the on-screen capture translates
@@ -454,36 +466,7 @@ function LaptopScene({
     const progress = bootProgressRef.current;
     const inDots   = !prefersReduced && progress >= BOOT_P1 && progress < BOOT_P2;
 
-    // Change-detection key: the flat-dark phase (< BOOT_P1) renders identically
-    // regardless of exact progress, so collapse it to a single value. Otherwise
-    // we'd redraw + re-upload the 1536×987 CanvasTexture (~6 MB texImage2D) every
-    // frame across the first 40% of the hero for ZERO visual change — the main
-    // cause of the iGPU scroll stutter. (Dots + fade genuinely change per frame.)
-    // Quantize the change-detection key per phase so the 1536×987 texture
-    // only re-uploads when pixels actually change:
-    //   < P1        — flat dark, one key (0): zero redraws
-    //   P1–P2 dots  — raw progress (inDots forces per-frame redraws anyway)
-    //   P2–P3 fade  — 24 discrete alpha buckets: ≤24 uploads for the whole fade
-    //   ≥ P3        — header fully faded in, one key: ZERO redraws during the
-    //                 entire camera zoom (0.62→0.98), the window that must
-    //                 stay butter-smooth.
-    const drawKey =
-      progress < BOOT_P1 ? 0
-      : progress < BOOT_P2 ? progress
-      : progress < BOOT_P3 ? 1 + Math.round(((progress - BOOT_P2) / (BOOT_P3 - BOOT_P2)) * 24)
-      : 1000;
-
-    if (drawKey !== lastBootProgressRef.current || inDots) {
-      lastBootProgressRef.current = drawKey;
-      drawBootScreen(
-        boot.ctx,
-        progress,
-        state.clock.elapsedTime,
-        bgImage,
-        prefersReduced,
-      );
-      boot.tex.needsUpdate = true;
-    }
+    updateBootUniforms(boot.uniforms, progress, state.clock.elapsedTime, prefersReduced);
 
     // Keep scheduling frames while a time- or scrub-driven animation is still
     // running. The scrub demand window is tied to the scrub tween's actual
@@ -533,8 +516,7 @@ function LaptopScene({
     // Canvas + wrapper are pointer-events:none (see InteractiveModel), so the
     // listener lives on window instead of the wrapper DOM element.
     // Invalidate on every move (no throttle): the parallax useFrame self-limits
-    // its work and self-perpetuates its own settle, and the hero's real cost is
-    // the boot-texture upload, not pointermove. Throttling here starved the lerp
+    // its work and self-perpetuates its own settle. Throttling here starved the lerp
     // between ticks and left the tilt feeling choppy/stuck. Parallax is
     // gated off on the lowPerf/iGPU path anyway, so this only runs on dGPU.
     const onMove = (e: PointerEvent) => {
