@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef, useState, useEffect } from "react";
+import React, { useCallback, useRef, useState, useEffect, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -21,6 +21,9 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 /* Tiles rendered inline in a row's panel. The rest live one click away
    in the lightbox, which already handles multi-image nav and zoom. */
 const INLINE_TILES = 3;
+
+/* Space an opened row keeps from the top edge, clear of the nav pill */
+const MORE_WORK_NAV_CLEARANCE = 104;
 
 /* ─── Accent hues per project ─────────────────────────────────────── */
 const CARD_HUES: Record<string, string> = {
@@ -62,6 +65,20 @@ const projectPositionAt = (progress: number) => {
   }
   return 2;
 };
+
+/* If scrolling stops inside a crossfade, two projects sit half-visible.
+   Finish the fade in the direction the visitor was already going, so a
+   scroll is never undone. Holds are left alone: no pull to a centre. */
+const SETTLE_DELAY_MS = 120;
+const SETTLE_MARGIN = 2 / PROJECT_PHASES.travelSvh; // land just inside the hold
+const settleTargetFor = (progress: number, direction: number) => {
+  const fade = PROJECT_PHASES.transitions.find(
+    ({ start, end }) => progress > start && progress < end,
+  );
+  if (!fade) return null;
+  return direction < 0 ? fade.start - SETTLE_MARGIN : fade.end + SETTLE_MARGIN;
+};
+const sineInOut = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
 
 /* power4.inOut — mirrors the {J} logo's scroll-to feel for click jumps */
 const power4InOut = (t: number) =>
@@ -714,8 +731,6 @@ export default function StickyDeckSection({
   const railButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   /* the active scrub trigger — read by the rail's click-to-jump handler */
   const stRef = useRef<ScrollTrigger | null>(null);
-  const snapSuspendedRef = useRef(false);
-  const snapResumeTimerRef = useRef<number | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const closeLightbox = useCallback(() => setLightbox(null), []);
   /* Active slide index, mirrored from render()'s imperative scrub so the
@@ -750,6 +765,56 @@ export default function StickyDeckSection({
      evolution.css "Fine-pointer flyout"), so document height is
      constant and there is nothing to re-measure. */
 
+  /* Rows below the open one slide down by the panel's height (evolution.css
+     "Fine-pointer flyout"), so they stay visible and clickable. It is a
+     translate, not layout, for the document-height reason above. */
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !expandedId) return;
+    const panel = document.getElementById(`more-work-panel-${expandedId}`);
+    const item = panel?.parentElement;
+    if (!panel || !item) return;
+
+    const measure = () =>
+      section.style.setProperty("--more-work-push", `${panel.offsetHeight + 12}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+
+    /* Switching from a row above moves this one back up by that panel's
+       height, which can carry it under the nav. offsetTop ignores the
+       translate, so this is where the row is about to come to rest. */
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const parentTop = item.offsetParent?.getBoundingClientRect().top ?? 0;
+      const shortfall = MORE_WORK_NAV_CLEARANCE - (parentTop + item.offsetTop);
+      if (shortfall > 0) {
+        const top = window.scrollY - shortfall;
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(top, { duration: 0.5, easing: sineInOut });
+        else window.scrollTo({ top });
+      }
+    }
+    return () => observer.disconnect();
+  }, [expandedId, sectionRef]);
+
+  /* Esc closes the open row. The lightbox owns Esc while it is up. */
+  useEffect(() => {
+    if (!expandedId || lightbox) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const panel = document.getElementById(`more-work-panel-${expandedId}`);
+      /* Focus inside the panel would be lost once it is hidden */
+      if (panel?.contains(document.activeElement)) {
+        panel.parentElement
+          ?.querySelector<HTMLButtonElement>(".more-work-row")
+          ?.focus({ preventScroll: true });
+      }
+      setExpandedId(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [expandedId, lightbox]);
+
   /* ── Entrance reveals (fade + rise) ──────────────────────────────
      IO-driven, fail-open: the hidden state only exists via the
      `data-io-armed` attribute this effect stamps — JS dead means
@@ -779,7 +844,7 @@ export default function StickyDeckSection({
           .filter((entry) => entry.isIntersecting)
           .forEach((entry, batchIndex) => {
             const el = entry.target as HTMLElement;
-            el.style.transitionDelay = `${batchIndex * 90}ms`;
+            el.style.setProperty("--io-delay", `${batchIndex * 90}ms`);
             el.dataset.ioIn = "true";
             io.unobserve(el);
           });
@@ -797,27 +862,10 @@ export default function StickyDeckSection({
       targets.forEach((el) => {
         delete el.dataset.ioArmed;
         delete el.dataset.ioIn;
-        el.style.removeProperty("transition-delay");
+        el.style.removeProperty("--io-delay");
       });
     };
   }, [scrubActive, sectionRef]);
-
-  const suspendSnap = useCallback((fallbackMs: number) => {
-    snapSuspendedRef.current = true;
-    if (snapResumeTimerRef.current !== null) {
-      window.clearTimeout(snapResumeTimerRef.current);
-    }
-    snapResumeTimerRef.current = window.setTimeout(() => {
-      snapSuspendedRef.current = false;
-      snapResumeTimerRef.current = null;
-    }, fallbackMs);
-  }, []);
-
-  useEffect(() => () => {
-    if (snapResumeTimerRef.current !== null) {
-      window.clearTimeout(snapResumeTimerRef.current);
-    }
-  }, []);
 
   useEffect(() => {
     const exposeStaticDeck = () => {
@@ -927,21 +975,35 @@ export default function StickyDeckSection({
             measureProgress();
             const renderProgress = (progress: number) =>
               render(projectPositionAt(progress), progress);
+            /* Goes through Lenis so only one thing ever drives the scroll;
+               the next wheel event simply takes over from it. */
+            let settleTimer = 0;
+            const queueSettle = (self: ScrollTrigger) => {
+              window.clearTimeout(settleTimer);
+              if (settleTargetFor(self.progress, self.direction) === null) return;
+              settleTimer = window.setTimeout(() => {
+                const lenis = getLenis();
+                const target = settleTargetFor(self.progress, self.direction);
+                if (!lenis || target === null) return;
+                if (lenis.isScrolling) {
+                  queueSettle(self);
+                  return;
+                }
+                lenis.scrollTo(self.start + target * (self.end - self.start), {
+                  duration: 0.7,
+                  easing: sineInOut,
+                });
+              }, SETTLE_DELAY_MS);
+            };
             const st = ScrollTrigger.create({
               trigger: track,
               start: "top top",
               end: "bottom bottom",
               invalidateOnRefresh: true,
-              snap: {
-                snapTo: (value) =>
-                  snapSuspendedRef.current
-                    ? value
-                    : gsap.utils.snap(PROJECT_HOLDS.map((hold) => hold.midpoint), value),
-                delay: 0.12,
-                duration: { min: 0.15, max: 0.35 },
-                ease: "power2.inOut",
+              onUpdate: (self) => {
+                renderProgress(self.progress);
+                queueSettle(self);
               },
-              onUpdate: (self) => renderProgress(self.progress),
               onRefresh: (self) => {
                 measureProgress();
                 renderProgress(self.progress);
@@ -951,6 +1013,7 @@ export default function StickyDeckSection({
             renderProgress(st.progress);
 
             return () => {
+              window.clearTimeout(settleTimer);
               st.kill();
               resetPresentation();
             };
@@ -985,10 +1048,6 @@ export default function StickyDeckSection({
     const index = Math.max(0, Math.min(N - 1, requestedIndex));
     const st = stRef.current;
     const lenis = getLenis();
-    const t = st?.getTween(true);
-    if (t && typeof t !== "number") t.kill();
-    suspendSnap(immediate ? 240 : 1_800);
-    const finishProgrammaticScroll = () => suspendSnap(180);
 
     if (!st) {
       setActiveSlide(index);
@@ -1002,14 +1061,12 @@ export default function StickyDeckSection({
             immediate: true,
             force: true,
             offset: -96,
-            onComplete: finishProgrammaticScroll,
           });
         } else {
           lenis.scrollTo(slide, {
             duration: 1,
             easing: power4InOut,
             offset: -96,
-            onComplete: finishProgrammaticScroll,
           });
         }
       } else {
@@ -1028,13 +1085,11 @@ export default function StickyDeckSection({
         lenis.scrollTo(target, {
           immediate: true,
           force: true,
-          onComplete: finishProgrammaticScroll,
         });
       } else {
         lenis.scrollTo(target, {
           duration: 1.3,
           easing: power4InOut,
-          onComplete: finishProgrammaticScroll,
         });
       }
     } else {
@@ -1303,15 +1358,17 @@ export default function StickyDeckSection({
       <div className="sd-outro">
         <div className="container sd-cta">
           <p>There&apos;s more on GitHub.</p>
-          <a
-            href="https://github.com/Jonathan-Jesni?tab=repositories"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-outline"
-            id="projects-cta-btn"
-          >
-            <HoverScrambleText text="View all repositories" />
-          </a>
+          <span className="sd-cta-action">
+            <a
+              href="https://github.com/Jonathan-Jesni?tab=repositories"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline"
+              id="projects-cta-btn"
+            >
+              <HoverScrambleText text="View all repositories" />
+            </a>
+          </span>
         </div>
       </div>
 

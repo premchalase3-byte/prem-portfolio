@@ -233,7 +233,8 @@ html[data-burn-active="true"] .hero-3d-layer::before {
   letter-spacing: -0.035em;
 }
 
-.more-work-list {
+/* On the last row rather than the list, so it moves with that row */
+.more-work-item:last-child {
   border-bottom: 1px solid var(--border-default);
 }
 
@@ -403,6 +404,23 @@ html[data-burn-active="true"] .hero-3d-layer::before {
       visibility 0s;
   }
 
+  /* Make room for the panel. StickyDeckSection measures the height. The
+     moved rows end where the last row's own panel would. */
+  .more-work-item.is-expanded ~ .more-work-item {
+    translate: 0 var(--more-work-push, 0px);
+  }
+
+  /* The runway absorbs 240px of that; the CTA line gives way for the
+     rest. Its children move, never .sd-cta: that box anchors the CRT
+     trigger and must not shift when ScrollTrigger measures it. */
+  .sd-cta > * {
+    transition: translate 0.32s var(--ease-drawer);
+  }
+
+  .more-work:has(.more-work-item.is-expanded) + .sd-outro .sd-cta > * {
+    translate: 0 max(0px, var(--more-work-push, 0px) - 240px);
+  }
+
   /* The clip existed only to hide the grid-rows collapse. The cap is
      what keeps a 364px panel usable on a short laptop: at 639px tall
      the row plus panel did not fit and the image strip fell below the
@@ -465,6 +483,7 @@ html[data-burn-active="true"] .hero-3d-layer::before {
   .more-work-item.is-expanded .more-work-panel,
   .more-work-panel-inner > *,
   .more-work-item.is-expanded .more-work-panel-inner > *,
+  .sd-cta > *,
   .more-work-chevron {
     transition: none;
     transition-delay: 0s;
@@ -1336,8 +1355,16 @@ html[data-motion-ready="failed"] .cs-slide {
 @media (prefers-reduced-motion: no-preference) {
   [data-io-armed] {
     transition:
-      opacity 0.65s var(--ease-out-expo),
-      transform 0.65s var(--ease-out-expo);
+      opacity 0.65s var(--ease-out-expo) var(--io-delay, 0ms),
+      transform 0.65s var(--ease-out-expo) var(--io-delay, 0ms);
+  }
+
+  /* translate is the open/close slide: never held back by --io-delay */
+  .more-work-item[data-io-armed] {
+    transition:
+      opacity 0.65s var(--ease-out-expo) var(--io-delay, 0ms),
+      transform 0.65s var(--ease-out-expo) var(--io-delay, 0ms),
+      translate 0.32s var(--ease-drawer);
   }
 
   [data-io-armed]:not([data-io-in]) {

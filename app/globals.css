@@ -44,6 +44,14 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Lenis eases the scroll on this tier; native smoothing on top of it
+   would animate every programmatic scroll twice. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   background-color: #0D0B09;
   color: #EDE5D8;
