@@ -16,6 +16,7 @@ import gsap from "gsap";
 import { getLenis } from "../lib/lenisInstance";
 import { loaderControls } from "../lib/loaderControls";
 import { resolveMotionEnvironment } from "../lib/motionEnvironment";
+import { visibleTimeout } from "../lib/visibleTimeout";
 
 /* ================================================================
    PreLoader — "Liquid Obsidian" honest-manifest burn loader
@@ -53,7 +54,7 @@ import { resolveMotionEnvironment } from "../lib/motionEnvironment";
 
 /* ── Timing constants ── */
 const FLOOR_MS = 1800;      // minimum display time — prevents fast-connection flash
-const FAILSAFE_MS = 9000;   // hard ceiling — forces exit if assets stall/404/never register
+const FAILSAFE_MS = 9000;   // hard ceiling (visible time) — forces exit if assets stall/404/never register
 const PRINT_INTERVAL_MS = 90; // terminal print cadence (legible even on gigabit)
 const BURN_DURATION_S = 1.5;
 const HERO_HANDOFF_AT = 0.4; // fire onComplete at 40% of the burn (curtain-midpoint parity)
@@ -607,10 +608,10 @@ export default function PreLoader({ onComplete }: PreLoaderProps) {
   useEffect(() => {
     if (staticFallback || isComplete) return;
     const floor = setTimeout(() => setFloorPassed(true), FLOOR_MS);
-    const ceiling = setTimeout(() => startBurn(), FAILSAFE_MS);
+    const cancelCeiling = visibleTimeout(startBurn, FAILSAFE_MS);
     return () => {
       clearTimeout(floor);
-      clearTimeout(ceiling);
+      cancelCeiling();
     };
   }, [isComplete, startBurn, staticFallback]);
 
@@ -637,10 +638,14 @@ export default function PreLoader({ onComplete }: PreLoaderProps) {
   }, [isComplete, staticFallback]);
 
   /* ── The logic gate: A is folded into C (READY only prints once
-        assetsDone && queue drained), so burn ⇐ B && C. ── */
+        assetsDone && queue drained), so burn ⇐ B && C. The burn is drawn
+        by the stage, so it also waits for that to exist: in a background
+        tab the assets finish long before the canvas can mount. ── */
   useEffect(() => {
-    if (!staticFallback && floorPassed && readyPrinted) startBurn();
-  }, [floorPassed, readyPrinted, startBurn, staticFallback]);
+    if (!staticFallback && floorPassed && readyPrinted && loaderSnapshot.stageReady) {
+      startBurn();
+    }
+  }, [floorPassed, loaderSnapshot.stageReady, readyPrinted, startBurn, staticFallback]);
 
   /* Kill in-flight tweens if we unmount mid-burn */
   useEffect(() => {

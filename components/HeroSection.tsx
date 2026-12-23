@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -57,6 +58,8 @@ export default function HeroSection({
   const [detectedEnvironment, setDetectedEnvironment] =
     useState<MotionEnvironment | null>(null);
   const [stageFailed, setStageFailed] = useState(false);
+  /* Stable: the stage's deadline restarts if this identity changes. */
+  const onStageFail = useCallback(() => setStageFailed(true), []);
   const loaderSnapshot = useSyncExternalStore(
     loaderControls.subscribe,
     loaderControls.getSnapshot,
@@ -491,7 +494,7 @@ export default function HeroSection({
           <InteractiveModel
             portfolioSectionRef={portfolioSectionRef}
             renderLaptop={renderLaptop}
-            onFail={() => setStageFailed(true)}
+            onFail={onStageFail}
           />
         </div>
       )}

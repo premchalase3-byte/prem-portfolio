@@ -10,6 +10,7 @@ import {
   Environment,
   Lightformer,
   PerformanceMonitor,
+  useProgress,
 } from "@react-three/drei";
 import * as THREE from "three";
 import gsap from "gsap";
@@ -20,6 +21,7 @@ import { ObsidianPlane } from "./PreLoader";
 import { GlProbe } from "./MemProbe";
 import { loaderControls } from "../lib/loaderControls";
 import { resolveAdaptiveQuality } from "../lib/motionEnvironment";
+import { visibleTimeout } from "../lib/visibleTimeout";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -28,7 +30,27 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 // take down the hero; the GLB would otherwise dead-end into the preloader's
 // 9s failsafe.
 const DRACO_DECODER_PATH = "/draco/";
-useGLTF.preload("/assets/hardware_laptop.glb", DRACO_DECODER_PATH);
+const LAPTOP_URL = "/assets/hardware_laptop.glb";
+const KEYBOARD_URL = "/assets/textures/Mac Keyboard.jpg";
+
+/* Downloads that failed stay cached as failures, so a retry has to clear them.
+   The decoder's lives on the loader drei keeps, out of reach of clear(). */
+let decoderStale = false;
+const resetStaleDecoder: NonNullable<Parameters<typeof useGLTF>[3]> = (loader) => {
+  if (!decoderStale) return;
+  decoderStale = false;
+  const { dracoLoader } = loader as unknown as {
+    dracoLoader: { decoderPending: unknown } | null;
+  };
+  if (dracoLoader) dracoLoader.decoderPending = null;
+};
+function clearLaptopAssets() {
+  decoderStale = true;
+  useGLTF.clear(LAPTOP_URL);
+  useTexture.clear(KEYBOARD_URL);
+}
+
+useGLTF.preload(LAPTOP_URL, DRACO_DECODER_PATH, true, resetStaleDecoder);
 /* bg.jpg is CPU-only (drawn into the boot canvas — never GPU-sampled), so it
    loads via ImageLoader instead of useTexture: same DefaultLoadingManager
    registration (the PreLoader manifest gate DEPENDS on that — see
@@ -39,7 +61,7 @@ const bgImagePromise =
   typeof window === "undefined"
     ? null
     : new THREE.ImageLoader().loadAsync("/assets/textures/bg.jpg").then((img) => { bgImage = img; return img; }).catch(() => null);
-useTexture.preload("/assets/textures/Mac Keyboard.jpg");
+useTexture.preload(KEYBOARD_URL);
 
 /* ── Boot-screen canvas dimensions ── */
 const BOOT_W = 1536;
@@ -158,8 +180,8 @@ function LaptopScene({
   onReady: () => void;
 }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { nodes, materials } = useGLTF("/assets/hardware_laptop.glb", DRACO_DECODER_PATH) as any;
-  const keyboardTex = useTexture("/assets/textures/Mac Keyboard.jpg");
+  const { nodes, materials } = useGLTF(LAPTOP_URL, DRACO_DECODER_PATH, true, resetStaleDecoder) as any;
+  const keyboardTex = useTexture(KEYBOARD_URL);
 
   const globalContainerRef  = useRef<THREE.Group>(null);
   const lidHingeGroupRef    = useRef<THREE.Group>(null);
@@ -564,6 +586,43 @@ class WebGLBoundary extends Component<
   }
 }
 
+/* A dropped download should not cost the visitor the laptop. Retries the scene
+   in place; once the retries are spent the error continues to WebGLBoundary. */
+const SCENE_RETRIES = 2;
+const SCENE_RETRY_DELAY_MS = 700;
+
+class SceneRetry extends Component<
+  { children: ReactNode },
+  { error: Error | null; attempts: number }
+> {
+  state = { error: null as Error | null, attempts: 0 };
+  timer = 0;
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch() {
+    if (this.state.attempts >= SCENE_RETRIES) return;
+    this.timer = window.setTimeout(() => {
+      clearLaptopAssets();
+      this.setState(({ attempts }) => ({ error: null, attempts: attempts + 1 }));
+    }, SCENE_RETRY_DELAY_MS * (this.state.attempts + 1));
+  }
+  componentWillUnmount() {
+    window.clearTimeout(this.timer);
+  }
+  render() {
+    const { error, attempts } = this.state;
+    if (!error) return this.props.children;
+    if (attempts >= SCENE_RETRIES) throw error;
+    return null;
+  }
+}
+
+/* How long the stage may take before the poster replaces it. Visible time only. */
+const STAGE_DEADLINE_MS = 10_000;
+const STAGE_DEADLINE_LOADING_MS = 40_000;
+const STAGE_RECHECK_MS = 2_000;
+
 export interface InteractiveModelProps {
   portfolioSectionRef?: React.RefObject<HTMLElement | null>;
   renderLaptop?: boolean;
@@ -615,18 +674,69 @@ export default function InteractiveModel({
   }, []);
 
   useEffect(() => {
+    const isReady = () =>
+      createdRef.current && (!renderLaptop || sceneReadyRef.current);
+
     // Cover the case where the context never fires onCreated at all (no
-    // thrown error for WebGLBoundary to catch, just a silent stall).
-    const timeoutId = window.setTimeout(() => {
-      if (
-        !createdRef.current ||
-        (renderLaptop && !sceneReadyRef.current)
-      ) {
+    // thrown error for WebGLBoundary to catch, just a silent stall). A slow
+    // connection is not a stall: allow longer while files are still arriving.
+    let waited = STAGE_DEADLINE_MS;
+    const check = () => {
+      if (isReady()) return;
+      const stillLoading = createdRef.current && useProgress.getState().active;
+      if (stillLoading && waited < STAGE_DEADLINE_LOADING_MS) {
+        waited += STAGE_RECHECK_MS;
+        cancelCheck = visibleTimeout(check, STAGE_RECHECK_MS);
+        return;
+      }
+      revealFallback();
+    };
+    let cancelCheck = visibleTimeout(check, STAGE_DEADLINE_MS);
+
+    // The preloader opens the page before that longer deadline. #projects is
+    // revealed by the laptop's timeline, so anyone who scrolls on without it
+    // has to get the fallback now rather than an empty section.
+    const onScroll = () => {
+      if (isReady()) window.removeEventListener("scroll", onScroll);
+      else if (!loaderControls.getActive() && window.scrollY > window.innerHeight) {
         revealFallback();
       }
-    }, 10000);
-    return () => window.clearTimeout(timeoutId);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      cancelCheck();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [renderLaptop, revealFallback]);
+
+  /* A decoder download that fails never settles the laptop's promise, so
+     SceneRetry sees no error. Start the scene over once, then give up. */
+  const [sceneKey, setSceneKey] = useState(0);
+  useEffect(() => {
+    let timer = 0;
+    let failuresAtRetry = Infinity;
+    const onProgress = ({ errors }: { errors: string[] }) => {
+      const failures = errors.filter((url) => url.includes(DRACO_DECODER_PATH)).length;
+      if (failures > failuresAtRetry) {
+        revealFallback();
+      } else if (failures > 0 && !timer) {
+        timer = window.setTimeout(() => {
+          failuresAtRetry = useProgress
+            .getState()
+            .errors.filter((url) => url.includes(DRACO_DECODER_PATH)).length;
+          clearLaptopAssets();
+          setSceneKey((key) => key + 1);
+        }, SCENE_RETRY_DELAY_MS);
+      }
+    };
+    onProgress(useProgress.getState());
+    const unsubscribe = useProgress.subscribe(onProgress);
+    return () => {
+      unsubscribe();
+      window.clearTimeout(timer);
+    };
+  }, [revealFallback]);
 
   useEffect(() => () => {
     const canvas = contextCanvasRef.current;
@@ -720,15 +830,17 @@ export default function InteractiveModel({
         )}
 
         {renderLaptop && (
-          <Suspense fallback={null}>
-            <LaptopScene
-              canvasWrapperDOMRef={canvasWrapperDOMRef}
-              portfolioSectionRef={portfolioSectionRef}
-              lowPerf={degraded}
-              parallaxScale={degraded ? 0 : quality.parallaxScale}
-              onReady={markSceneReady}
-            />
-          </Suspense>
+          <SceneRetry key={sceneKey}>
+            <Suspense fallback={null}>
+              <LaptopScene
+                canvasWrapperDOMRef={canvasWrapperDOMRef}
+                portfolioSectionRef={portfolioSectionRef}
+                lowPerf={degraded}
+                parallaxScale={degraded ? 0 : quality.parallaxScale}
+                onReady={markSceneReady}
+              />
+            </Suspense>
+          </SceneRetry>
         )}
         <ObsidianPlane />
         <BurnPlane />
