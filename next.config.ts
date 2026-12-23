@@ -1,14 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The resume was renamed; links already sent out must open the current one.
-  redirects: async () => [
-    {
-      source: "/assets/Jonathan_Resume.pdf",
-      destination: "/assets/Jonathan_Jesni_Resume.pdf",
-      permanent: false,
-    },
-  ],
   images: {
     // Serve AVIF (smaller than WebP) where supported, falling back to WebP.
     formats: ["image/avif", "image/webp"],

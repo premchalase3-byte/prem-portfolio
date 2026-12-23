@@ -111,16 +111,16 @@ const FRAGMENT = /* glsl */ `
   uniform float uBurnProgress;  // 0→1 GSAP exit tween — radial burn mask
   uniform vec2  uResolution;
 
-  /* ── liquid obsidian field palette ── */
-  const vec3 OBSIDIAN = vec3(0.051, 0.043, 0.035); // #0D0B09 — --surface-0 linear
-  const vec3 GUNMETAL = vec3(0.086, 0.075, 0.063); // #161310 — --surface-1 linear
-  const vec3 SHEEN    = vec3(0.941, 0.910, 0.824); // faint cream specular glint
+  /* ── liquid midnight field palette ── */
+  const vec3 OBSIDIAN = vec3(0.063, 0.094, 0.153); // #101827 — --surface-0 linear
+  const vec3 GUNMETAL = vec3(0.102, 0.137, 0.196); // #1A2332 — --surface-1 linear
+  const vec3 SHEEN    = vec3(0.780, 0.886, 0.988); // faint blue specular glint
 
-  /* ── hot-rim ramp — lifted verbatim from BurnTransition.tsx ── */
-  const vec3 WHITE_HOT = vec3(0.980, 0.961, 0.933); // #FAF5EE white-hot edge
-  const vec3 ORANGE    = vec3(0.788, 0.659, 0.322); // #C9A852 antique gold mid
-  const vec3 CHAMPAGNE = vec3(0.220, 0.157, 0.063); // #38280F cooling char-gold
-  const vec3 CHAR      = vec3(0.035, 0.027, 0.020); // deep warm char
+  /* ── hot-rim ramp ── */
+  const vec3 WHITE_HOT = vec3(0.957, 0.941, 0.910); // #F4F0E8 white-hot edge
+  const vec3 ORANGE    = vec3(0.431, 0.659, 0.996); // #6EA8FE electric blue mid
+  const vec3 CHAMPAGNE = vec3(0.161, 0.302, 0.545); // cooling blue char
+  const vec3 CHAR      = vec3(0.047, 0.067, 0.102); // deep midnight char
 
   /* ── 2D value-noise → fbm — lifted verbatim from BurnTransition.tsx ── */
   float hash(vec2 p) {
@@ -489,7 +489,7 @@ export default function PreLoader({ onComplete }: PreLoaderProps) {
            releases the `transform: none !important` failsafe on the name
            parts — if it flips after the overlay is gone, the settled name
            is visible for a few frames, then snaps to the hidden entrance
-           pose (the mobile "Jonathan Jesni flash"). setIsComplete stays
+           pose (the mobile name flash). setIsComplete stays
            at fade end: it unmounts the overlay (`isComplete` render gate),
            which would kill the fade if fired here. */
         fireHandoff();
@@ -667,7 +667,7 @@ export default function PreLoader({ onComplete }: PreLoaderProps) {
           inset: 0,
           zIndex: 9999,
           background:
-            "radial-gradient(circle at 18% 82%, rgba(201,168,82,.12), transparent 42%), radial-gradient(circle at 72% 18%, rgba(143,168,196,.07), transparent 38%), #0D0B09",
+            "radial-gradient(circle at 18% 82%, rgba(110,168,254,.12), transparent 42%), radial-gradient(circle at 72% 18%, rgba(110,168,254,.07), transparent 38%), #101827",
           pointerEvents: "none",
           overflow: "hidden",
         }}

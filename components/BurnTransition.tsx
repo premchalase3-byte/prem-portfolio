@@ -55,10 +55,10 @@ const buildFragment = (octaves: number) => /* glsl */ `
   uniform vec2  uResolution;
 
   /* ── colour ramp ── */
-  const vec3 WHITE_HOT = vec3(0.980, 0.961, 0.933); // #FAF5EE white-hot edge
-  const vec3 ORANGE    = vec3(0.788, 0.659, 0.322); // #C9A852 antique gold mid
-  const vec3 CHAMPAGNE = vec3(0.220, 0.157, 0.063); // #38280F cooling char-gold
-  const vec3 CHAR      = vec3(0.035, 0.027, 0.020); // deep warm char
+  const vec3 WHITE_HOT = vec3(0.957, 0.941, 0.910); // #F4F0E8 white-hot edge
+  const vec3 ORANGE    = vec3(0.431, 0.659, 0.996); // #6EA8FE electric blue mid
+  const vec3 CHAMPAGNE = vec3(0.161, 0.302, 0.545); // cooling blue char
+  const vec3 CHAR      = vec3(0.047, 0.067, 0.102); // deep midnight char
 
   /* ── 2D value-noise → fbm ── */
   float hash(vec2 p) {

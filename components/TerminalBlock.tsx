@@ -20,23 +20,31 @@ function JsonOutput() {
     <pre className="term-output">
       <G>{'{'}</G>{
         '\n'}
-      {'  '}<span className="term-key">&quot;current&quot;</span><G>{': '}</G><span className="term-str">&quot;B.Tech CSE, IIIT Pune&quot;</span><G>{','}</G>{
+      {'  '}<span className="term-key">&quot;name&quot;</span><G>{': '}</G><span className="term-str">&quot;Prem Chalase&quot;</span><G>{','}</G>{
         '\n'}
-      {'  '}<span className="term-key">&quot;year&quot;</span><G>{': '}</G><span className="term-str">&quot;Final Year&quot;</span><G>{','}</G>{
+      {'  '}<span className="term-key">&quot;roles&quot;</span><G>{': ['}</G>{
         '\n'}
-      {'  '}<span className="term-key">&quot;location&quot;</span><G>{': '}</G><span className="term-str">&quot;Pune, India / Muscat, Oman&quot;</span><G>{','}</G>{
+      {'    '}<span className="term-str">&quot;Software Dev @ Saktiware&quot;</span><G>{','}</G>{
         '\n'}
-      {'  '}<span className="term-key">&quot;focus&quot;</span><G>{': ['}</G>{
-        '\n'}
-      {'    '}<span className="term-str">&quot;AI/ML&quot;</span><G>{','}</G>{
-        '\n'}
-      {'    '}<span className="term-str">&quot;LLM Agents&quot;</span><G>{','}</G>{
-        '\n'}
-      {'    '}<span className="term-str">&quot;Computer Vision&quot;</span>{
+      {'    '}<span className="term-str">&quot;Marketing @ Diginik&quot;</span>{
         '\n'}
       {'  '}<G>{'],'}</G>{
         '\n'}
-      {'  '}<span className="term-key">&quot;status&quot;</span><G>{': '}</G><span className="term-str">&quot;open to internships&quot;</span>{
+      {'  '}<span className="term-key">&quot;education&quot;</span><G>{': '}</G><span className="term-str">&quot;BCA, Jabin Science College&quot;</span><G>{','}</G>{
+        '\n'}
+      {'  '}<span className="term-key">&quot;focus&quot;</span><G>{': ['}</G>{
+        '\n'}
+      {'    '}<span className="term-str">&quot;Full-Stack Development&quot;</span><G>{','}</G>{
+        '\n'}
+      {'    '}<span className="term-str">&quot;Mobile & TV Apps&quot;</span><G>{','}</G>{
+        '\n'}
+      {'    '}<span className="term-str">&quot;Performance Marketing&quot;</span>{
+        '\n'}
+      {'  '}<G>{'],'}</G>{
+        '\n'}
+      {'  '}<span className="term-key">&quot;certs&quot;</span><G>{': ['}</G><span className="term-str">&quot;Google Ads&quot;</span><G>{', '}</G><span className="term-str">&quot;GA4&quot;</span><G>{', '}</G><span className="term-str">&quot;HubSpot SEO&quot;</span><G>{'],'}</G>{
+        '\n'}
+      {'  '}<span className="term-key">&quot;status&quot;</span><G>{': '}</G><span className="term-str">&quot;building digital products&quot;</span>{
         '\n'}
       <G>{'}'}</G>
     </pre>
@@ -119,7 +127,7 @@ export default function TerminalBlock() {
             <span className="term-dot term-dot--yellow" />
             <span className="term-dot term-dot--green" />
           </div>
-          <span className="term-title">guest@jonathan: ~</span>
+          <span className="term-title">guest@premchalase: ~</span>
         </div>
 
         {/* ---- Body ---- */}

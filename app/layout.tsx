@@ -11,8 +11,9 @@ import "./globals.css";
 import "./evolution.css";
 
 // Absolute-URL base for canonical links, OG/Twitter images, and the sitemap.
-// Env var wins on Vercel previews; falls back to the production domain.
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.jonathanjesni.com";
+// Env var wins on Vercel previews; falls back to the placeholder domain.
+// Replace the fallback once the real production domain is confirmed.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://premchalase.example";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -40,41 +41,40 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
-  title: "Jonathan Jesni: AI & Systems Developer",
+  title: "PREM CHALASE — Software Developer",
   description:
-    "Jonathan Jesni's developer portfolio: AI/ML tools, computer vision, and real-world software engineering.",
+    "Prem Chalase's developer portfolio: full-stack software development, digital marketing, AI-assisted engineering, and real-world digital products.",
   keywords: [
-    "Jonathan Jesni",
-    "AI developer",
-    "systems developer",
-    "frontend engineer",
-    "machine learning portfolio",
-    "deep learning",
-    "recommendation systems",
-    "computer vision",
-    "document processing",
+    "Prem Chalase",
+    "software developer",
+    "AI-assisted development",
+    "full stack developer",
+    "React developer",
     "Next.js portfolio",
+    "digital marketing",
+    "SEO",
+    "web developer",
+    "mobile development",
+    "digital products",
   ],
   openGraph: {
-    title: "Jonathan Jesni: AI & Systems Developer",
+    title: "PREM CHALASE — Software Developer",
     description:
-      "Jonathan Jesni's developer portfolio: AI/ML tools, computer vision, and real-world software engineering.",
+      "Full-stack software development, digital marketing, AI-assisted engineering, and real-world digital products.",
     type: "website",
     url: "/",
-    siteName: "Jonathan Jesni",
-    // og:image is injected automatically by app/opengraph-image.jpeg
+    siteName: "PREM CHALASE",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Jonathan Jesni: AI & Systems Developer",
+    title: "PREM CHALASE — Software Developer",
     description:
-      "AI/ML tools, computer vision, and real-world software engineering projects by Jonathan Jesni.",
-    // twitter:image is injected automatically by app/twitter-image.jpeg
+      "Full-stack software development, digital marketing, AI-assisted engineering, and real-world digital products.",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0D0B09",
+  themeColor: "#101827",
   colorScheme: "dark",
 };
 
@@ -113,17 +113,21 @@ if (!location.hash) window.scrollTo(0, 0);`}
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Person",
-              name: "Jonathan Jesni",
+              name: "Prem Chalase",
               url: SITE_URL,
-              jobTitle: "AI & Systems Developer",
-              alumniOf: {
-                "@type": "CollegeOrUniversity",
-                name: "Indian Institute of Information Technology, Pune",
+              jobTitle: "Software Developer",
+              worksFor: {
+                "@type": "Organization",
+                name: "Saktiware Technology",
               },
               sameAs: [
-                "https://github.com/Jonathan-Jesni",
-                "https://www.linkedin.com/in/jonathan-jesni/",
+                "https://www.linkedin.com/in/prem-chalase-21a572392/",
+                "https://github.com/premchalase3-byte",
               ],
+              alumniOf: {
+                "@type": "CollegeOrUniversity",
+                name: "KLE Society's P.C. Jabin Science College, Hubli",
+              },
             }),
           }}
         />

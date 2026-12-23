@@ -19,9 +19,9 @@ html.lenis body {
 }
 
 /* ============================================================
-   GLOBALS - Premium OLED Dark Portfolio
-   Background: #0D0B09 | Body: Plus Jakarta Sans
-   Code/Labels: JetBrains Mono | Accent: Antique Gold #C9A852
+   GLOBALS - Midnight Tech Portfolio
+   Background: #101827 | Body: Plus Jakarta Sans
+   Code/Labels: JetBrains Mono | Accent: Electric Blue #6EA8FE
    ============================================================ */
 
 /* ---------- Reset & Base ---------- */
@@ -53,8 +53,8 @@ html {
 }
 
 body {
-  background-color: #0D0B09;
-  color: #EDE5D8;
+  background-color: #101827;
+  color: #E8E4DC;
   font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
@@ -120,63 +120,53 @@ select:focus-visible,
 
 /* ---------- CSS Custom Properties ---------- */
 :root {
-  /* Surface palette - Warm Obsidian hierarchy */
-  --surface-0: #0D0B09;
-  /* deepest warm obsidian base */
-  --surface-1: #161310;
-  /* card floor */
-  --surface-2: #1F1B18;
-  /* elevated card */
-  --surface-3: #2B2520;
-  /* hover state */
-  --surface-4: #383028;
-  /* active state / focused element edges */
+  /* Surface palette - Midnight Navy hierarchy */
+  --surface-0: #101827;
+  --surface-1: #1A2332;
+  --surface-2: #243040;
+  --surface-3: #2E3D50;
+  --surface-4: #3A4D63;
 
-  /* Ink palette - warm cream on warm obsidian */
-  --ink-0: #FAF5EE;
-  /* warm cream white - display headings only */
-  --ink-1: #EDE5D8;
-  /* primary body text */
-  --ink-2: #C4B8A8;
-  /* secondary text */
-  --ink-3: #8A7D6E;
-  /* muted - warm grey, WCAG AA on --surface-1 */
-  --ink-4: #4E4440;
-  /* hairline structures - recedes into the warm ground */
+  /* Ink palette - warm ivory on midnight navy */
+  --ink-0: #F4F0E8;
+  --ink-1: #E8E4DC;
+  --ink-2: #A5B4C8;
+  --ink-3: #6B7F96;
+  --ink-4: #3A4D63;
 
-  /* Borders - gold-tinted glass-plate system */
-  --border-hairline: rgba(232, 201, 122, 0.04);
-  --border-subtle:   rgba(232, 201, 122, 0.08);
+  /* Borders - cool glass-plate system */
+  --border-hairline: rgba(110, 168, 254, 0.05);
+  --border-subtle:   rgba(110, 168, 254, 0.10);
   --border-default:  var(--surface-3);
-  --border-hover:    rgba(201, 168, 82, 0.25);
+  --border-hover:    rgba(110, 168, 254, 0.25);
 
   /* Inner edge highlights for Double-Bezel architecture */
-  --edge-top:  rgba(201, 168, 82, 0.15);
-  --edge-glow: rgba(201, 168, 82, 0.05);
+  --edge-top:  rgba(110, 168, 254, 0.12);
+  --edge-glow: rgba(110, 168, 254, 0.05);
 
-  /* Accent - Antique Gold. Used ONLY for hover micro-states, arrows & serif italics */
-  --accent:        #C9A852;
-  --accent-rgb:    201, 168, 82;
-  --accent-bright: #E8C97A;
-  --accent-deep:   #A07C2E;
-  --accent-muted:  #7A5E22;
-  --accent-glow:   rgba(201, 168, 82, 0.20);
-  --accent-dim:    rgba(201, 168, 82, 0.09);
-  /* Secondary cool accent - dusty steel blue for terminal chrome */
-  --accent-cool: #8FA8C4;
+  /* Accent - Electric Blue */
+  --accent:        #6EA8FE;
+  --accent-rgb:    110, 168, 254;
+  --accent-bright: #93BFFF;
+  --accent-deep:   #4A8BE0;
+  --accent-muted:  #3A6DBF;
+  --accent-glow:   rgba(110, 168, 254, 0.20);
+  --accent-dim:    rgba(110, 168, 254, 0.09);
+  /* Secondary accent - muted teal for terminal chrome */
+  --accent-cool: #7EC8B8;
 
-  /* Physical shadows - tinted to the warm obsidian ground */
-  --shadow-card:  0 1px 2px rgba(13, 11, 9, 0.8), 0 8px 32px rgba(13, 11, 9, 0.6), 0 24px 64px rgba(13, 11, 9, 0.4);
-  --shadow-hover: 0 1px 2px rgba(13, 11, 9, 0.9), 0 12px 40px rgba(13, 11, 9, 0.7), 0 32px 80px rgba(13, 11, 9, 0.5);
+  /* Physical shadows - tinted to the midnight ground */
+  --shadow-card:  0 1px 2px rgba(8, 12, 20, 0.8), 0 8px 32px rgba(8, 12, 20, 0.6), 0 24px 64px rgba(8, 12, 20, 0.4);
+  --shadow-hover: 0 1px 2px rgba(8, 12, 20, 0.9), 0 12px 40px rgba(8, 12, 20, 0.7), 0 32px 80px rgba(8, 12, 20, 0.5);
 
   /* Typography scale */
   --text-label: 11px;
   --text-small: 13px;
-  --text-body: 15px;
-  --text-lead: 17px;
+  --text-body: 16px;
+  --text-lead: 18px;
 
   /* Layout */
-  --container-max: 1120px;
+  --container-max: 1280px;
   --section-padding: 160px 0;
   --section-padding-mobile: 96px 0;
 
@@ -232,7 +222,7 @@ select:focus-visible,
    Usage: Wrap content in .bezel-shell > .bezel-core
    ============================================================ */
 .bezel-shell {
-  background: rgba(232, 201, 122, 0.025);
+  background: rgba(110, 168, 254, 0.025);
   border: 1px solid var(--border-hairline);
   border-radius: 20px;
   padding: 3px;
@@ -251,7 +241,7 @@ select:focus-visible,
   border-radius: calc(20px - 3px);
   /* concentric curve math */
   /* Inner edge highlight - simulates edge refraction of machined glass */
-  box-shadow: inset 0 1px 0 var(--edge-top), inset 0 0 0 1px rgba(201, 168, 82, 0.02);
+  box-shadow: inset 0 1px 0 var(--edge-top), inset 0 0 0 1px rgba(110, 168, 254, 0.02);
   overflow: hidden;
   position: relative;
 }
@@ -321,16 +311,16 @@ select:focus-visible,
   will-change: transform;
   z-index: var(--z-nav);
   /* The pill itself */
-  background: rgba(13, 11, 9, 0.82);
+  background: rgba(8, 12, 20, 0.82);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle);
   border-radius: 100px;
   /* Top-edge refraction highlight */
   box-shadow:
-    inset 0 1px 0 rgba(201, 168, 82, 0.08),
-    0 4px 24px rgba(13, 11, 9, 0.6),
-    0 1px 2px rgba(13, 11, 9, 0.8);
+    inset 0 1px 0 rgba(110, 168, 254, 0.08),
+    0 4px 24px rgba(8, 12, 20, 0.6),
+    0 1px 2px rgba(8, 12, 20, 0.8);
   transition: box-shadow var(--t-mid);
 }
 
@@ -385,7 +375,7 @@ select:focus-visible,
 
 .nav-links a:hover {
   color: var(--ink-1);
-  background: rgba(201, 168, 82, 0.06);
+  background: rgba(110, 168, 254, 0.06);
 }
 
 .nav-links a.is-active {
@@ -431,7 +421,7 @@ select:focus-visible,
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(13, 11, 9, 0.12);
+  background: rgba(8, 12, 20, 0.12);
   font-size: 11px;
   transition: transform var(--t-fast), background var(--t-fast);
 }
@@ -464,7 +454,7 @@ select:focus-visible,
 }
 
 .mobile-toggle:hover {
-  background: rgba(201, 168, 82, 0.06);
+  background: rgba(110, 168, 254, 0.06);
 }
 
 .mobile-toggle span {
@@ -493,7 +483,7 @@ select:focus-visible,
 .mobile-menu {
   position: fixed;
   inset: 0;
-  background: rgba(13, 11, 9, 0.96);
+  background: rgba(8, 12, 20, 0.96);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   padding: 32px;
@@ -534,7 +524,7 @@ select:focus-visible,
   gap: 5px;
   border: 1px solid rgba(var(--accent-rgb), 0.16);
   border-radius: 50%;
-  background: rgba(13, 11, 9, 0.72);
+  background: rgba(8, 12, 20, 0.72);
   color: var(--ink-1);
   cursor: pointer;
   transition: background var(--t-fast), border-color var(--t-fast);
@@ -680,7 +670,7 @@ select:focus-visible,
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(13, 11, 9, 0.10);
+  background: rgba(8, 12, 20, 0.10);
   font-size: 13px;
   flex-shrink: 0;
   transition: transform var(--t-fast), background var(--t-fast), color var(--t-fast);
@@ -706,7 +696,7 @@ select:focus-visible,
   .btn-outline:hover {
     border-color: var(--border-hover);
     color: var(--ink-1);
-    background: rgba(201, 168, 82, 0.04);
+    background: rgba(110, 168, 254, 0.04);
   }
 }
 
@@ -733,7 +723,7 @@ select:focus-visible,
   padding-top: clamp(80px, 9vh, 116px);
 }
 
-/* JONATHAN split heading */
+/* Hero name split heading */
 .hero-name-split {
   display: flex;
   flex-wrap: nowrap;
@@ -762,13 +752,13 @@ select:focus-visible,
   background: none;
   -webkit-background-clip: unset;
   background-clip: unset;
-  -webkit-text-fill-color: #FAF5EE;
+  -webkit-text-fill-color: #F4F0E8;
   transition: -webkit-text-fill-color var(--t-fast);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hero-char:hover {
-    -webkit-text-fill-color: #C9A852;
+    -webkit-text-fill-color: #6EA8FE;
   }
 }
 
@@ -788,7 +778,7 @@ select:focus-visible,
   border: 1px solid rgba(var(--accent-rgb), 0.20);
   border-radius: 100px;
   background: rgba(var(--accent-rgb), 0.05);
-  box-shadow: inset 0 1px 0 rgba(201, 168, 82, 0.05);
+  box-shadow: inset 0 1px 0 rgba(110, 168, 254, 0.05);
 }
 
 .hero-eyebrow-dot {
@@ -857,7 +847,7 @@ select:focus-visible,
   width: min(740px, 90vw);
   max-width: none;
   /* Outer shell of the bezel */
-  background: rgba(201, 168, 82, 0.02);
+  background: rgba(110, 168, 254, 0.02);
   border: 1px solid var(--border-hairline);
   border-radius: 20px;
   padding: 3px;
@@ -880,7 +870,7 @@ select:focus-visible,
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--edge-top) 40%, rgba(201, 168, 82, 0.15) 50%, var(--edge-top) 60%, transparent);
+  background: linear-gradient(90deg, transparent, var(--edge-top) 40%, rgba(110, 168, 254, 0.15) 50%, var(--edge-top) 60%, transparent);
   pointer-events: none;
   z-index: 1;
 }
@@ -919,8 +909,8 @@ select:focus-visible,
      so nothing ever slides up underneath the floating nav pill */
   align-items: safe center;
   overflow: visible;
-  padding-top: clamp(96px, 11vh, 132px);
-  padding-bottom: 24px;
+  padding-top: clamp(80px, 9vh, 112px);
+  padding-bottom: 20px;
 }
 
 @media (max-width: 767px) {
@@ -931,6 +921,8 @@ select:focus-visible,
     position: static !important;
     height: auto !important;
     display: block !important;
+    padding-top: 48px;
+    padding-bottom: 32px;
   }
 }
 
@@ -960,8 +952,8 @@ select:focus-visible,
   background: var(--surface-1);
   /* Subtle grid pattern */
   background-image:
-    linear-gradient(to right, rgba(201, 168, 82, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(201, 168, 82, 0.025) 1px, transparent 1px);
+    linear-gradient(to right, rgba(110, 168, 254, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(110, 168, 254, 0.025) 1px, transparent 1px);
   background-size: 48px 48px;
   /* Top-edge refraction highlight */
   box-shadow:
@@ -1016,9 +1008,9 @@ select:focus-visible,
   touch-action: none;
   /* Machined glass inner-edge highlight */
   box-shadow:
-    inset 0 1px 0 rgba(201, 168, 82, 0.08),
-    inset 0 -1px 0 rgba(13, 11, 9, 0.3),
-    0 1px 2px rgba(13, 11, 9, 0.6);
+    inset 0 1px 0 rgba(110, 168, 254, 0.08),
+    inset 0 -1px 0 rgba(8, 12, 20, 0.3),
+    0 1px 2px rgba(8, 12, 20, 0.6);
   transition:
     background var(--t-mid),
     border-color var(--t-mid),
@@ -1053,9 +1045,9 @@ select:focus-visible,
   white-space: nowrap;
   cursor: pointer;
   box-shadow:
-    inset 0 1px 0 rgba(201, 168, 82, 0.08),
-    inset 0 -1px 0 rgba(13, 11, 9, 0.3),
-    0 1px 2px rgba(13, 11, 9, 0.6);
+    inset 0 1px 0 rgba(110, 168, 254, 0.08),
+    inset 0 -1px 0 rgba(8, 12, 20, 0.3),
+    0 1px 2px rgba(8, 12, 20, 0.6);
   transition:
     background var(--t-mid),
     border-color var(--t-mid),
@@ -1120,7 +1112,7 @@ select:focus-visible,
 
 /* Project card - Double-Bezel outer shell */
 .project-card {
-  background: rgba(201, 168, 82, 0.02);
+  background: rgba(110, 168, 254, 0.02);
   border: 1px solid var(--border-hairline);
   border-radius: 20px;
   padding: 3px;
@@ -1157,7 +1149,7 @@ select:focus-visible,
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--edge-top) 40%, rgba(201, 168, 82, 0.12) 50%, var(--edge-top) 60%, transparent);
+  background: linear-gradient(90deg, transparent, var(--edge-top) 40%, rgba(110, 168, 254, 0.12) 50%, var(--edge-top) 60%, transparent);
   pointer-events: none;
   z-index: 1;
 }
@@ -1224,7 +1216,7 @@ select:focus-visible,
   padding: 4px 10px;
   border: 1px solid var(--border-hairline);
   border-radius: 6px;
-  background: rgba(201, 168, 82, 0.025);
+  background: rgba(110, 168, 254, 0.025);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -1323,7 +1315,7 @@ select:focus-visible,
   padding: 4px 10px;
   border: 1px solid var(--border-hairline);
   border-radius: 5px;
-  background: rgba(201, 168, 82, 0.02);
+  background: rgba(110, 168, 254, 0.02);
   letter-spacing: 0.04em;
 }
 
@@ -1349,8 +1341,8 @@ select:focus-visible,
      so nothing ever slides up underneath the floating nav pill */
   align-items: safe center;
   overflow: hidden;
-  padding-top: clamp(64px, 7vh, 96px);
-  padding-bottom: 24px;
+  padding-top: clamp(56px, 6vh, 84px);
+  padding-bottom: 20px;
 }
 
 @media (max-width: 767px) {
@@ -1362,6 +1354,8 @@ select:focus-visible,
     height: auto !important;
     display: block !important;
     overflow: visible !important;
+    padding-top: 48px;
+    padding-bottom: 32px;
   }
 }
 
@@ -1437,9 +1431,56 @@ select:focus-visible,
 
 .reveal-word {
   display: inline;
-  color: rgba(201, 168, 82, 0.12);
+  color: rgba(110, 168, 254, 0.12);
   transition: color 80ms ease;
   will-change: color;
+}
+
+/* ---- Experience timeline ---- */
+.about-experience {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle, rgba(110, 168, 254, 0.10));
+}
+
+.about-experience-heading {
+  font-family: var(--font-instrument), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--ink-1, #E8E4DC);
+  margin-bottom: 16px;
+}
+
+.about-experience-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.about-exp-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.about-exp-role {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.about-exp-company {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.about-exp-date {
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
 }
 
 /* Right column - terminal container */
@@ -1455,7 +1496,7 @@ select:focus-visible,
 .about-snippet {
   width: 100%;
   /* Outer shell */
-  background: rgba(201, 168, 82, 0.02);
+  background: rgba(110, 168, 254, 0.02);
   border: 1px solid var(--border-hairline);
   border-radius: 16px;
   padding: 3px;
@@ -1475,7 +1516,7 @@ select:focus-visible,
   gap: 6px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--border-hairline);
-  background: rgba(201, 168, 82, 0.015);
+  background: rgba(110, 168, 254, 0.015);
 }
 
 .snippet-dot {
@@ -1566,7 +1607,7 @@ select:focus-visible,
 }
 
 .pipeline-packet {
-  fill: rgba(201, 168, 82, 0.5);
+  fill: rgba(110, 168, 254, 0.5);
   opacity: 0;
   filter: blur(0.5px);
 }
@@ -1642,7 +1683,7 @@ select:focus-visible,
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--edge-top) 40%, rgba(201, 168, 82, 0.12) 50%, var(--edge-top) 60%, transparent);
+  background: linear-gradient(90deg, transparent, var(--edge-top) 40%, rgba(110, 168, 254, 0.12) 50%, var(--edge-top) 60%, transparent);
   pointer-events: none;
   border-radius: inherit;
 }
@@ -1735,7 +1776,7 @@ select:focus-visible,
   align-items: center;
   gap: 4px 2px;
   padding: 10px 12px;
-  background: rgba(201, 168, 82, 0.02);
+  background: rgba(110, 168, 254, 0.02);
   border: 1px solid var(--border-hairline);
   border-radius: 8px;
   position: relative;
@@ -1757,8 +1798,8 @@ select:focus-visible,
 }
 
 .pipe-step-label.pipe-step--lit {
-  color: rgba(201, 168, 82, 0.80);
-  text-shadow: 0 0 8px rgba(201, 168, 82, 0.3), 0 0 16px rgba(201, 168, 82, 0.12);
+  color: rgba(110, 168, 254, 0.80);
+  text-shadow: 0 0 8px rgba(110, 168, 254, 0.3), 0 0 16px rgba(110, 168, 254, 0.12);
 }
 
 .pipe-arrow {
@@ -2004,7 +2045,7 @@ select:focus-visible,
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
-  background: rgba(201, 168, 82, 0.02);
+  background: rgba(110, 168, 254, 0.02);
   border: 1px solid var(--border-subtle);
   border-radius: 100px;
   letter-spacing: -0.01em;
@@ -2019,7 +2060,7 @@ select:focus-visible,
   .contact-link:hover {
     border-color: var(--border-hover);
     color: var(--ink-1);
-    background: rgba(201, 168, 82, 0.04);
+    background: rgba(110, 168, 254, 0.04);
     transform: translateY(-1px);
   }
 }
@@ -2041,7 +2082,7 @@ select:focus-visible,
   position: relative;
   z-index: 1;
   /* a touch darker than --surface-0 so it reads as the page's floor */
-  background: #0D0B09;
+  background: #101827;
   border-top: 1px solid var(--border-hairline);
   padding: 26px 48px 22px;
 }
@@ -2165,7 +2206,7 @@ select:focus-visible,
 .section-divider {
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(122, 94, 34, 0.5), transparent);
+  background: linear-gradient(90deg, transparent, rgba(110, 168, 254, 0.25), transparent);
   border: none;
   max-width: var(--container-max);
   margin: 0 auto;
@@ -2184,7 +2225,7 @@ select:focus-visible,
 }
 
 .term-shell-inner {
-  background: #161310;
+  background: #1A2332;
   border-radius: calc(16px - 3px);
   box-shadow: inset 0 1px 0 var(--edge-top);
   overflow: hidden;
@@ -2194,7 +2235,7 @@ select:focus-visible,
   display: flex;
   align-items: center;
   padding: 10px 16px;
-  background: rgba(201, 168, 82, 0.015);
+  background: rgba(110, 168, 254, 0.015);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -2287,15 +2328,15 @@ select:focus-visible,
 }
 
 .term-key {
-  color: #D8BC87;
+  color: #93BFFF;
 }
 
 .term-str {
-  color: #AEC6A4;
+  color: #7EC8B8;
 }
 
 .term-punct {
-  color: #525E78;
+  color: #4A5E78;
 }
 
 .terminal-cursor {
@@ -2455,7 +2496,7 @@ select:focus-visible,
   box-shadow:
     0 0 0 1px var(--border-hairline),
     0 0 60px rgba(var(--accent-rgb), 0.06),
-    inset 0 1px 0 rgba(201, 168, 82, 0.04);
+    inset 0 1px 0 rgba(110, 168, 254, 0.04);
 }
 
 /* Vignette overlay - blends the canvas edges into the dark background.
@@ -2466,7 +2507,7 @@ select:focus-visible,
   border-radius: 20px;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 80% at 50% 50%, transparent 40%, #0D0B09 100%);
+    radial-gradient(ellipse 80% 80% at 50% 50%, transparent 40%, #101827 100%);
   opacity: 0.8;
 }
 
@@ -2776,7 +2817,7 @@ canvas.glass-image-canvas {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  background: #1F1B18;
+  background: #243040;
   border: 0.5px solid var(--border-hairline);
   border-radius: 8px;
   overflow: hidden;
@@ -2815,7 +2856,7 @@ canvas.glass-image-canvas {
   font-size: 22px;
   line-height: 1;
   color: var(--ink-1);
-  background: rgba(13, 11, 9, 0.55);
+  background: rgba(8, 12, 20, 0.55);
   border: 0.5px solid var(--border-hairline);
   border-radius: 50%;
   cursor: pointer;
@@ -3018,7 +3059,7 @@ canvas.glass-image-canvas {
 .cs-thumb {
   flex: 1;
   text-align: left;
-  background: #161310;
+  background: #1A2332;
   border: 0.5px solid var(--border-hairline);
   border-radius: 6px;
   padding: 12px 14px;
@@ -3118,7 +3159,7 @@ canvas.glass-image-canvas {
 
 .sd-img {
   /* contain (not cover) so the whole screenshot is visible; the
-     #1F1B18 .cs-visual frame provides clean letterboxing. */
+     #243040 .cs-visual frame provides clean letterboxing. */
   object-fit: contain;
 }
 
@@ -3128,7 +3169,7 @@ canvas.glass-image-canvas {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to bottom, transparent 75%, rgba(13, 11, 9, 0.28) 100%);
+    linear-gradient(to bottom, transparent 75%, rgba(8, 12, 20, 0.28) 100%);
   pointer-events: none;
   z-index: 1;
 }
@@ -3174,7 +3215,7 @@ canvas.glass-image-canvas {
   color: var(--ink-4);
   position: relative;
   z-index: 2;
-  box-shadow: 0 4px 12px rgba(13, 11, 9, 0.4);
+  box-shadow: 0 4px 12px rgba(8, 12, 20, 0.4);
   animation: nodeIlluminate 4s infinite;
   will-change: color, border-color, box-shadow;
 }
@@ -3222,19 +3263,19 @@ canvas.glass-image-canvas {
   100% {
     color: var(--ink-4);
     border-color: var(--border-hairline);
-    box-shadow: 0 4px 12px rgba(13, 11, 9, 0.4);
+    box-shadow: 0 4px 12px rgba(8, 12, 20, 0.4);
   }
 
   10% {
     color: var(--ink-0);
     border-color: hsl(var(--card-hue));
-    box-shadow: 0 0 12px hsla(var(--card-hue), 0.3), 0 4px 12px rgba(13, 11, 9, 0.4);
+    box-shadow: 0 0 12px hsla(var(--card-hue), 0.3), 0 4px 12px rgba(8, 12, 20, 0.4);
   }
 
   25% {
     color: var(--ink-4);
     border-color: var(--border-hairline);
-    box-shadow: 0 4px 12px rgba(13, 11, 9, 0.4);
+    box-shadow: 0 4px 12px rgba(8, 12, 20, 0.4);
   }
 }
 
@@ -3251,7 +3292,7 @@ canvas.glass-image-canvas {
 .sd-placeholder-label {
   font-size: 11px;
   letter-spacing: 0.12em;
-  color: rgba(201, 168, 82, 0.10);
+  color: rgba(110, 168, 254, 0.10);
 }
 
 /* -- Shared text styles (reused by the case-study stage) ------- */
@@ -3348,7 +3389,7 @@ canvas.glass-image-canvas {
   position: relative;
   z-index: 1;
   background: var(--surface-0);
-  padding-top: 80px;
+  padding-top: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3388,7 +3429,7 @@ canvas.glass-image-canvas {
   align-items: center;
   justify-content: center;
   padding: 4vh 4vw;
-  background: rgba(13, 11, 9, 0.86);
+  background: rgba(8, 12, 20, 0.86);
   backdrop-filter: blur(6px);
   animation: csLbIn 0.25s ease;
 }
@@ -3415,7 +3456,7 @@ canvas.glass-image-canvas {
   object-fit: contain;
   border-radius: 6px;
   border: 0.5px solid var(--border-hairline);
-  box-shadow: 0 30px 80px rgba(13, 11, 9, 0.6);
+  box-shadow: 0 30px 80px rgba(8, 12, 20, 0.6);
   transform-origin: center center;
   will-change: transform;
   -webkit-user-select: none;
@@ -3456,7 +3497,7 @@ canvas.glass-image-canvas {
   justify-content: center;
   font-size: 18px;
   color: var(--ink-2);
-  background: rgba(13, 11, 9, 0.6);
+  background: rgba(8, 12, 20, 0.6);
   border: 0.5px solid var(--border-hairline);
   border-radius: 50%;
   cursor: pointer;
@@ -3481,7 +3522,7 @@ canvas.glass-image-canvas {
   font-size: 26px;
   line-height: 1;
   color: var(--ink-1);
-  background: rgba(13, 11, 9, 0.55);
+  background: rgba(8, 12, 20, 0.55);
   border: 0.5px solid var(--border-hairline);
   border-radius: 50%;
   cursor: pointer;
@@ -3633,12 +3674,12 @@ canvas.glass-image-canvas {
 .comet-card-shell {
   width: 100%;
   height: 100%;
-  background: rgba(201, 168, 82, 0.028);
+  background: rgba(110, 168, 254, 0.028);
   border: 1px solid var(--border-hairline);
   border-radius: 18px;
   padding: 3px;
   box-shadow:
-    0 1px 0 rgba(201, 168, 82, 0.06) inset,
+    0 1px 0 rgba(110, 168, 254, 0.06) inset,
     /* top edge refraction */
     var(--shadow-card);
   overflow: hidden;
@@ -3650,7 +3691,7 @@ canvas.glass-image-canvas {
 .comet-card-wrap:hover .comet-card-shell {
   border-color: var(--border-subtle);
   box-shadow:
-    0 1px 0 rgba(201, 168, 82, 0.09) inset,
+    0 1px 0 rgba(110, 168, 254, 0.09) inset,
     var(--shadow-hover);
 }
 
@@ -3762,8 +3803,8 @@ canvas.glass-image-canvas {
   overflow: hidden;
   box-shadow:
     inset 0 1px 0 var(--edge-top),
-    0 1px 2px rgba(13, 11, 9, 0.6),
-    0 8px 32px rgba(13, 11, 9, 0.4);
+    0 1px 2px rgba(8, 12, 20, 0.6),
+    0 8px 32px rgba(8, 12, 20, 0.4);
 }
 
 @media (max-width: 767px) {
@@ -3783,7 +3824,7 @@ canvas.glass-image-canvas {
   line-height: 1;
   letter-spacing: -0.04em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(201, 168, 82, 0.13);
+  -webkit-text-stroke: 1px rgba(110, 168, 254, 0.13);
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -3814,7 +3855,7 @@ canvas.glass-image-canvas {
 .stack-veil {
   position: absolute;
   inset: 0;
-  background: #0D0B09;
+  background: #101827;
   opacity: 0;
   pointer-events: none;
   z-index: 50;
@@ -3859,7 +3900,7 @@ canvas.glass-image-canvas {
 .crt-fx__void {
   position: absolute;
   inset: 0;
-  background: #0D0B09;
+  background: #101827;
   opacity: 0;
   will-change: opacity;
 }
@@ -3875,7 +3916,7 @@ canvas.glass-image-canvas {
       transparent 0%,
       rgba(var(--accent-rgb), 0) 42%,
       rgba(var(--accent-rgb), 0.85) 48.5%,
-      #FAF5EE 50%,
+      #F4F0E8 50%,
       rgba(var(--accent-rgb), 0.85) 51.5%,
       rgba(var(--accent-rgb), 0) 58%,
       transparent 100%);
@@ -4169,7 +4210,7 @@ canvas.glass-image-canvas {
   letter-spacing: 0.06em;
   white-space: nowrap;
   color: var(--accent);
-  background: rgba(13, 11, 9, 0.72);
+  background: rgba(8, 12, 20, 0.72);
   border: 1px solid var(--accent-glow);
   padding: 2px 6px;
   opacity: 0;

@@ -149,9 +149,9 @@ function Hud() {
         fontSize: 10,
         lineHeight: 1.5,
         whiteSpace: "pre",
-        color: "#C9A852",
-        background: "rgba(13,11,9,0.85)",
-        border: "1px solid rgba(201,168,82,0.3)",
+        color: "#6EA8FE",
+        background: "rgba(8,12,20,0.85)",
+        border: "1px solid rgba(110,168,254,0.3)",
         padding: "6px 8px",
         borderRadius: 4,
       }}

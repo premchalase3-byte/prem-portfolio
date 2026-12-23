@@ -351,13 +351,13 @@ export default function StackTransitions() {
           });
         } else if (veil) {
           /* Depth drift: as a sheet is buried it darkens through the warm
-             obsidian ramp (surface-1 #161310 toward the deeper surface-0
-             #0D0B09), reading as physical depth/distance. Data-only; rides
+             obsidian ramp (surface-1 #1A2332 toward the deeper surface-0
+             #101827), reading as physical depth/distance. Data-only; rides
              the same scrub. */
           tl.fromTo(
             veil,
-            { backgroundColor: "#161310", opacity: 0 },
-            { backgroundColor: "#0D0B09", opacity: cfg.veil, ease: "none" },
+            { backgroundColor: "#1A2332", opacity: 0 },
+            { backgroundColor: "#101827", opacity: cfg.veil, ease: "none" },
             0
           );
         }

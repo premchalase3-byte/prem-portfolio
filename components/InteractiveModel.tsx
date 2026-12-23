@@ -104,7 +104,7 @@ const MATCH_WINDOW_VH = 10;
    ───────────────────────────────────────────────────────────────────── */
 function clearBootHeader(ctx: CanvasRenderingContext2D): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#0D0B09";
+  ctx.fillStyle = "#101827";
   ctx.fillRect(0, 0, BOOT_W, BOOT_H);
 }
 

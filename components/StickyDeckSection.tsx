@@ -52,13 +52,12 @@ function holdRowInPlace(row: HTMLElement, top: number): () => void {
 
 /* ─── Accent hues per project ─────────────────────────────────────── */
 const CARD_HUES: Record<string, string> = {
-  recoup:           "158, 42%, 50%",  /* green (01) */
-  bandwidth:        "209, 34%, 64%",  /* blue  (02) */
-  "neuro-genesis":  "188, 45%, 52%",  /* cyan  (03) */
-  involeaf:         "96, 32%, 58%",   /* leaf  (04) */
-  synthrescue:      "44, 60%, 56%",   /* gold  (05) */
-  "t-24":           "222, 50%, 68%",  /* indigo (06) */
-  ludex:            "214, 30%, 62%",  /* blue  (07) */
+  digiadis:           "209, 34%, 64%",  /* blue  (01) */
+  "pencil-sketches":  "44, 60%, 56%",  /* gold  (02) */
+  webforge:           "188, 45%, 52%",  /* cyan  (03) */
+  rankpilot:          "142, 40%, 52%",  /* green (04) */
+  "ultimate-note":    "270, 36%, 60%",  /* violet(05) */
+  coinflow:           "24, 58%, 56%",   /* amber (06) */
 };
 
 const N = FEATURED_PROJECTS.length;
@@ -1258,7 +1257,7 @@ export default function StickyDeckSection({
         </div>
       </div>
 
-      <div className="more-work">
+      {SECONDARY_PROJECTS.length > 0 && <div className="more-work">
         <div className="container">
           <header className="more-work-header">
             <span className="ed-eyebrow">More work</span>
@@ -1388,7 +1387,7 @@ export default function StickyDeckSection({
             })}
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* ── Outro / CTA — boundary 0 starts when this block's bottom edge
              crosses the viewport center. The remaining outro runway carries
@@ -1396,10 +1395,10 @@ export default function StickyDeckSection({
              the top. ── */}
       <div className="sd-outro">
         <div className="container sd-cta">
-          <p>There&apos;s more on GitHub.</p>
+          <p>More projects coming soon.</p>
           <span className="sd-cta-action">
             <a
-              href="https://github.com/Jonathan-Jesni?tab=repositories"
+              href="https://github.com/premchalase3-byte"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-outline"

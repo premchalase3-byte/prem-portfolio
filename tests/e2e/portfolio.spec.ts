@@ -109,7 +109,7 @@ test("a hard load renders one visual stage and hands off to the cinematic hero",
 
   await expect(loader).toHaveCount(0, { timeout: 15_000 });
   await expect(page.locator("html")).toHaveAttribute("data-motion-ready", "true");
-  await expect(page.getByRole("heading", { name: "Jonathan Jesni" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "PREM CHALASE" })).toBeVisible();
   await expect(page.locator(".hero-buttons")).toBeVisible();
   await expect(stageCanvas).toHaveCount(initialCanvasCount);
 });
@@ -119,7 +119,7 @@ test("desktop-to-mobile resize clears magnetic hero glyph offsets", async ({ pag
   await openPortfolio(page);
 
   const glyphs = page.locator(".hero-char");
-  await expect(glyphs).toHaveCount(13);
+  await expect(glyphs).toHaveCount(11);
 
   const readOffsets = () => glyphs.evaluateAll((elements) =>
     elements.map((element) => {
@@ -236,7 +236,7 @@ test("desktop chapter landings and project rail stay inside the readable viewpor
 
   await keyboardNavigate(page, "#projects");
 
-  const firstProject = page.locator('[data-project-id="recoup"]');
+  const firstProject = page.locator('[data-project-id="digiadis"]');
   await expect(firstProject).toHaveAttribute("aria-hidden", "false");
   await expect(firstProject).toBeVisible();
 
@@ -252,8 +252,8 @@ test("desktop chapter landings and project rail stay inside the readable viewpor
     const topbar = rect(".cs-topbar");
     const progress = rect(".cs-progress");
     const rail = rect(".cs-rail");
-    const visual = rect('[data-project-id="recoup"] .cs-visual-col');
-    const copy = rect('[data-project-id="recoup"] .cs-text');
+    const visual = rect('[data-project-id="digiadis"] .cs-visual-col');
+    const copy = rect('[data-project-id="digiadis"] .cs-text');
     const track = rect(".cs-track");
     const viewport = rect(".cs-viewport");
     const marker = rect(".chapter-marker--projects-landing");
@@ -282,13 +282,13 @@ test("desktop chapter landings and project rail stay inside the readable viewpor
     `Project landing geometry: ${JSON.stringify(projectGeometry)}`,
   ).toBeLessThanOrEqual(projectGeometry.viewportHeight - 20);
 
-  const firstRailButton = page.getByRole("button", { name: "Go to Recoup" });
-  const lastRailButton = page.getByRole("button", { name: "Go to Neuro-Genesis Engine" });
+  const firstRailButton = page.getByRole("button", { name: "Go to DIGIADIS" });
+  const lastRailButton = page.getByRole("button", { name: "Go to WebForge" });
   await firstRailButton.focus();
   await page.keyboard.press("End");
   await expect(lastRailButton).toBeFocused();
   await expect(lastRailButton).toHaveAttribute("aria-current", "true");
-  await expect(page.locator('[data-project-id="neuro-genesis"]')).toHaveAttribute("aria-hidden", "false");
+  await expect(page.locator('[data-project-id="webforge"]')).toHaveAttribute("aria-hidden", "false");
 
   const lastProjectTarget = await page.locator(".cs-track").evaluate((track) => {
     const bounds = track.getBoundingClientRect();
@@ -368,7 +368,7 @@ test("touch layouts keep the full story in natural flow and restore menu focus",
   });
   expect(chapterTops).toEqual([...chapterTops].sort((a, b) => a - b));
 
-  for (const id of ["recoup", "bandwidth", "neuro-genesis"]) {
+  for (const id of ["digiadis", "pencil-sketches", "webforge"]) {
     const project = page.locator(`[data-project-id="${id}"]`);
     await expect(project).not.toHaveAttribute("aria-hidden", "true");
     await expectExposed(project);
@@ -433,11 +433,11 @@ test("reduced motion preserves every chapter and its signature hero composition"
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openPortfolio(page);
 
-  await expect(page.getByRole("heading", { name: "Jonathan Jesni" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "PREM CHALASE" })).toBeVisible();
   await expect(page.locator(".hero-laptop-poster")).toBeVisible();
   await expect(page.locator(".hero-3d-layer canvas")).toHaveCount(0);
 
-  for (const id of ["recoup", "bandwidth", "neuro-genesis"]) {
+  for (const id of ["digiadis", "pencil-sketches", "webforge"]) {
     const project = page.locator(`[data-project-id="${id}"]`);
     await expect(project).not.toHaveAttribute("aria-hidden", "true");
     await expectExposed(project);
@@ -462,7 +462,7 @@ test("an enhancement failure exposes complete content without stale sticky or hi
   });
   await expect(page.locator("html")).toHaveAttribute("data-motion-ready", "failed");
 
-  for (const id of ["recoup", "bandwidth", "neuro-genesis"]) {
+  for (const id of ["digiadis", "pencil-sketches", "webforge"]) {
     const project = page.locator(`[data-project-id="${id}"]`);
     await expect(project).not.toHaveAttribute("aria-hidden", "true");
     await expectExposed(project);

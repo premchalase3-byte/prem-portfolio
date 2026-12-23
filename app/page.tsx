@@ -51,43 +51,51 @@ const NAV_ITEMS = [
 ] as const;
 
 const SKILL_PILLS = [
-  "Python",
-  "TypeScript",
+  /* Languages & Core */
   "JavaScript",
-  "Java",
-  "C/C++",
-  "SQL",
-  "LLMs / GenAI",
-  "AI Agents",
-  "RAG",
-  "LLM Evaluation",
-  "Prompt Engineering",
-  "Deep Learning",
-  "Computer Vision",
-  "Transformers",
-  "Object Detection",
-  "Recommender Systems",
-  "PyTorch",
-  "Hugging Face",
-  "Scikit-learn",
-  "OpenCV",
-  "YOLO",
-  "NumPy",
-  "Pandas",
-  "ChromaDB",
-  "FastAPI",
-  "Flask",
+  "TypeScript",
+  "Python",
+  "Kotlin",
+  "HTML & CSS",
+  /* Frontend */
+  "React",
   "Next.js",
-  "React.js",
-  "Docker",
-  "Google Cloud",
-  "CI/CD",
+  "Tailwind CSS",
+  "Jetpack Compose",
+  /* Backend & Data */
+  "Node.js",
+  "Express.js",
   "REST APIs",
-  "pytest",
-  "Linux",
-  "CUDA",
-  "ROCm",
-  "Blender",
+  "MongoDB",
+  "PostgreSQL",
+  "Supabase",
+  "Firebase",
+  "Redis",
+  "Drizzle ORM",
+  /* Mobile & TV */
+  "Kotlin Multiplatform",
+  "Android TV",
+  /* AI & Tools */
+  "Claude Code",
+  "ChatGPT",
+  "GitHub Copilot",
+  "Gemini",
+  "Groq",
+  /* DevOps */
+  "Git & GitHub",
+  "Docker",
+  "Vercel",
+  "DigitalOcean",
+  /* SEO & Marketing */
+  "Google Ads",
+  "Meta Ads",
+  "GA4",
+  "Google Search Console",
+  "Microsoft Clarity",
+  "Technical SEO",
+  "Google Tag Manager",
+  "Brevo",
+  "Mailchimp",
 ] as const;
 
 const CHAPTER_TARGETS = [
@@ -548,7 +556,7 @@ export default function Home() {
       <div
         id="preloader-mask"
         aria-hidden="true"
-        style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#0D0B09" }}
+        style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#101827" }}
       />
       <PreLoader onComplete={() => setPreloaderDone(true)} />
       <a className="skip-link" href="#main-content">
@@ -571,7 +579,7 @@ export default function Home() {
               travelTo(0, event.detail === 0);
             }}
           >
-            <span className="bracket">&#123;</span>J
+            <span className="bracket">&#123;</span>PC
             <span className="bracket">&#125;</span>
           </a>
 
@@ -591,7 +599,7 @@ export default function Home() {
           </ul>
 
           <a
-            href="/assets/Jonathan_Jesni_Resume.pdf"
+            href="https://drive.google.com/file/d/1ItH8wRODm8dnHnClj1dE6ST0aGWI-Cyt/view?usp=sharing"
             target="_blank"
             rel="noopener noreferrer"
             className="nav-resume"
@@ -653,10 +661,9 @@ export default function Home() {
         ))}
 
         <a
-          href="/assets/Jonathan_Jesni_Resume.pdf"
+          href="https://drive.google.com/file/d/1ItH8wRODm8dnHnClj1dE6ST0aGWI-Cyt/view?usp=sharing"
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => setIsMenuOpen(false)}
         >
           Resume ↗
         </a>
@@ -687,7 +694,7 @@ export default function Home() {
               <header
                 className="ed-header"
                 data-chapter-heading
-                style={{ marginBottom: "56px" }}
+                style={{ marginBottom: "36px" }}
               >
                 <div className="ed-header-row sp-reveal">
                   <span className="ed-eyebrow">02 / In Progress</span>
@@ -738,8 +745,8 @@ export default function Home() {
                   letterSpacing: "-0.01em",
                 }}
               >
-                Technologies and frameworks I use to engineer robust, scalable
-                systems.
+                Technologies and tools I use to build real-world digital
+                products.
               </p>
 
               <div className="sp-reveal" data-chapter-body>

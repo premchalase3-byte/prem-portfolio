@@ -6,11 +6,11 @@ brand
 
 ## Users
 
-Recruiters, hiring managers, and technical reviewers evaluating Jonathan for junior AI/ML and AI systems engineering roles. They need to understand his role fit, strongest evidence, and technical depth quickly, while technical peers should still be able to explore how the work was built.
+Potential clients, collaborators, and hiring managers evaluating Prem Chalase as a software developer and digital strategist. They need to understand his experience, technical skills, and project work quickly, while technical peers should still be able to explore how the work was built.
 
 ## Product Purpose
 
-Present Jonathan as an AI systems engineer who can take ambitious machine-learning ideas from research through implementation and deployment. Success means a visitor can identify the three strongest projects, understand their measurable outcomes, and reach Jonathan or his resume within 60 to 90 seconds without losing the memorable interactive experience.
+Present Prem Chalase as a software developer and digital strategist who builds real-world digital products across web, mobile and TV platforms using AI-assisted development workflows. Success means a visitor can identify the key projects, understand the technical breadth, and reach Prem within 60 to 90 seconds without losing the memorable interactive experience.
 
 ## Brand Personality
 

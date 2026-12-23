@@ -17,7 +17,7 @@
   --overlap-contact: -200svh;
   /* Boundary 0 only — see the .stack-section--building override below for
      the arithmetic behind this value. */
-  --overlap-building: -55svh;
+  --overlap-building: -75svh;
   --nav-clearance: 112px;
   --chapter-bottom-safe: 24px;
 }
@@ -214,7 +214,7 @@ html[data-burn-active="true"] .hero-3d-layer::before {
   position: relative;
   z-index: 3;
   isolation: isolate;
-  padding: clamp(88px, 10vw, 144px) 0 24px;
+  padding: clamp(56px, 7vw, 96px) 0 24px;
   background: var(--surface-0);
 }
 
@@ -345,7 +345,7 @@ html[data-burn-active="true"] .hero-3d-layer::before {
 
    A floating layer has to LOOK like one. The first pass gave the panel
    background: var(--surface-0) — byte-identical to the page behind it —
-   and a pure-black shadow that is invisible on a #0D0B09 ground, so it
+   and a pure-black shadow that is invisible on a #101827 ground, so it
    read as loose text in a void rather than a panel. On a dark UI
    elevation comes from lightening the raised surface, not from casting
    a darker shadow. */

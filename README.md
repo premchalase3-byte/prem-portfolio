@@ -1,10 +1,10 @@
-# Jonathan Jesni - Portfolio
+# PREM CHALASE — Developer Portfolio
 
 An interactive 3D developer portfolio. The hero is a scroll-driven WebGL laptop that "boots"
 as you scroll and then dissolves - pixel-for-pixel - into the live Projects section, backed by
 cinematic shader transitions and physics-based interactions.
 
-🌐 **Live:** [www.jonathanjesni.com](https://www.jonathanjesni.com)
+🌐 **Live:** [Coming soon]
 
 ## Highlights
 
@@ -56,7 +56,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Configuration
 
 `NEXT_PUBLIC_SITE_URL` sets the absolute base for canonical links, Open Graph / Twitter image
-URLs, and the sitemap. It falls back to `https://www.jonathanjesni.com`, so set it per environment
+URLs, and the sitemap. It falls back to `https://premchalase.example` (placeholder), so set it per environment
 (e.g. your Vercel preview URL) when deploying.
 
 ```bash
@@ -71,9 +71,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 - **Project images:** `public/assets/<Project>/…` (referenced from `lib/data.ts`).
 - **Favicon & social cards:** `app/icon.png`, `app/apple-icon.png`, `app/opengraph-image.jpeg`,
   `app/twitter-image.jpeg` (with `*.alt.txt` for image alt text).
-- **Resume:** replace `public/assets/Jonathan_Jesni_Resume.pdf`. If you rename it, update the links in
-  `app/page.tsx` (desktop nav + mobile menu), `components/HeroSection.tsx`,
-  `components/ContactSection.tsx`, `app/llms.txt/route.ts`, and the redirect in `next.config.ts`.
+- **Resume:** add your resume PDF to `public/assets/` and update links accordingly.
 - **Site metadata:** `app/layout.tsx`. SEO routes: `app/robots.ts`, `app/sitemap.ts`.
 
 ## Project Structure
@@ -97,10 +95,4 @@ resolve to your domain.
 
 You're welcome to use this code and design for your own site.
 
-**Required:** replace all of my personal content with yours before you publish: name, resume, contact
-details, projects, images and branding. Delete my files from your repo too.
-
-**Optional, but I'd love it:** star ⭐ this repo, fork it, or credit me on your site with a link, for
-example `Based on [Jonathan Jesni's portfolio](https://github.com/Jonathan-Jesni/portfolio-ver-2)`.
-
-Please don't resell it or distribute it as a template. Full terms are in the [LICENSE](LICENSE).
+Based on [Jonathan Jesni's portfolio](https://github.com/Jonathan-Jesni/portfolio-ver-2).

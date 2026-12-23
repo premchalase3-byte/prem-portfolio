@@ -12,8 +12,6 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import dynamic from "next/dynamic";
-import Image from "next/image";
-import { LinkedInIcon } from "./ui/icons";
 import { TerminalHighlight } from "./ui/TerminalHighlight";
 import { CircuitUnderline } from "./ui/CircuitUnderline";
 import { HoverScrambleText } from "./ui/HoverScrambleText";
@@ -33,8 +31,8 @@ const InteractiveModel = dynamic(() => import("./InteractiveModel"), { ssr: fals
 /* Each name renders as its own masked line: per-char spans keep the
    magnetic repulsion alive while the line-level span is what the
    opposing entrance + scroll-out parallax translate. */
-const FIRST_NAME = ["J", "o", "n", "a", "t", "h", "a", "n"];
-const LAST_NAME = ["J", "e", "s", "n", "i"];
+const FIRST_NAME = ["P", "R", "E", "M"];
+const LAST_NAME = ["C", "H", "A", "L", "A", "S", "E"];
 
 interface HeroSectionProps {
   animate?: boolean;
@@ -261,8 +259,8 @@ export default function HeroSection({
 
   /* ── Initial hidden state for entrance animation ──
      The name lines hide by offset inside their overflow-hidden masks
-     (no opacity): Jonathan waits below its mask, Jesni above its own,
-     so the entrance is a pure opposing mask-reveal. */
+     (no opacity): the first name waits below its mask,
+     so the entrance is a pure mask-reveal. */
   useGSAP(() => {
     try {
       if (!entranceEnabled) {
@@ -308,8 +306,8 @@ export default function HeroSection({
     try {
       mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        /* Opposing mask-reveal: Jonathan rises UP into view while Jesni
-           drops DOWN, simultaneously. Once the lines have landed, the
+        /* Opposing mask-reveal: the name rises UP into view.
+           Once the lines have landed, the
            masks release (overflow: visible) so the magnetic char
            repulsion and the scroll-out fly-apart are never clipped. */
         gsap.to(".name-part-1", {
@@ -505,12 +503,12 @@ export default function HeroSection({
           <div className="hero-inner-grid">
             <div className="hero-text-col" style={{ pointerEvents: "auto" }}>
               {/* Stacked, masked name: each line lives in an
-                  overflow-hidden wrapper so the opposing entrance
-                  (Jonathan up / Jesni down) reveals through a clean
-                  mask. The masks release after the intro lands. */}
+                  overflow-hidden wrapper so the entrance reveals
+                  through a clean mask. The masks release after the
+                  intro lands. */}
               <h1
                 className="hero-name-split"
-                aria-label="Jonathan Jesni"
+                aria-label="PREM CHALASE"
                 style={{ flexDirection: "column" }}
               >
                 <div className="hero-name-mask" style={{ overflow: "hidden" }}>
@@ -553,11 +551,11 @@ export default function HeroSection({
 
               <div ref={subContentRef} className="hero-sub-content">
                 <h2 className="hero-tagline">
-                  I engineer <TerminalHighlight delay={1.1} color="#C9A852" animate={animate}>self-modifying models</TerminalHighlight>, <TerminalHighlight delay={1.35} color="#C9A852" animate={animate}>computer vision pipelines</TerminalHighlight>, and <TerminalHighlight delay={1.6} color="#8FA8C4" animate={animate}>multi-agent infrastructure</TerminalHighlight> <em>from training through deployment</em>.
+                  Software developer &amp; <TerminalHighlight delay={1.1} color="#6EA8FE" animate={animate}>digital strategist</TerminalHighlight> building real-world products.
                 </h2>
 
                 <p className="hero-sub">
-                  Final-year CS at IIIT Pune, Class of 2027. Open to <CircuitUnderline delay={1.85} color="#C9A852" animate={animate}>junior AI/ML roles</CircuitUnderline> and <TerminalHighlight delay={2.1} color="#8FA8C4" animate={animate}>internships</TerminalHighlight>.
+                  From <TerminalHighlight delay={1.35} color="#6EA8FE" animate={animate}>web applications</TerminalHighlight> to mobile, <TerminalHighlight delay={1.6} color="#7EC8B8" animate={animate}>Android TV</TerminalHighlight> and SEO-driven digital growth — I turn ideas into functional products through engineering, experimentation and <CircuitUnderline delay={1.85} color="#6EA8FE" animate={animate}>AI-assisted development</CircuitUnderline>.
                 </p>
 
                 <div className="hero-buttons">
@@ -586,24 +584,20 @@ export default function HeroSection({
                     <HoverScrambleText text="Explore featured work" />
                   </a>
                   <a
-                    href="https://www.linkedin.com/in/jonathan-jesni/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-outline"
-                    id="hero-linkedin-btn"
-                  >
-                    <LinkedInIcon size={16} />
-                    <HoverScrambleText text="Connect on LinkedIn" />
-                  </a>
-                  <a
-                    href="/assets/Jonathan_Jesni_Resume.pdf"
+                    href="https://drive.google.com/file/d/1ItH8wRODm8dnHnClj1dE6ST0aGWI-Cyt/view?usp=sharing"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-outline"
                     id="hero-resume-btn"
                   >
-                    <HoverScrambleText text="View resume" />
-                    <span className="btn-arrow" aria-hidden="true">↗</span>
+                    <HoverScrambleText text="Resume" />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="btn btn-outline"
+                    id="hero-contact-btn"
+                  >
+                    <HoverScrambleText text="Get in touch" />
                   </a>
                 </div>
               </div>
@@ -611,14 +605,7 @@ export default function HeroSection({
             {showPoster && (
               <div className="hero-laptop-poster" aria-hidden="true">
                 <div className="hero-laptop-poster__lid">
-                  <div className="hero-laptop-poster__screen">
-                    <Image
-                      src="/assets/Neuro-genesis/title-card.jpg"
-                      alt=""
-                      fill
-                      sizes="(min-width: 900px) 42vw, 82vw"
-                    />
-                  </div>
+                  <div className="hero-laptop-poster__screen" style={{ background: "linear-gradient(135deg, #1A2332 0%, #101827 100%)" }} />
                 </div>
                 <div className="hero-laptop-poster__base" />
               </div>

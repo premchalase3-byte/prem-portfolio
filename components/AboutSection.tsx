@@ -18,18 +18,30 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 // while BioWords still splits the rest at the word level.
 const BIO_PARAGRAPHS = [
   <>
-    I&apos;m a final-year Computer Science student at IIIT Pune who builds real tools, not just
-    coursework. My focus areas are <strong>LLM agents</strong>, <strong>deep learning</strong>, and{" "}
-    <strong>computer vision</strong>, and I gravitate toward projects that solve practical
-    problems.
+    I&apos;m <strong>Prem Chalase</strong>, a BCA graduate from{" "}
+    <strong>KLE Society&apos;s P.C. Jabin Science College, Hubli</strong> (2023–2026).
+    I&apos;m a <strong>software developer</strong> who builds full-stack web, mobile and
+    TV applications, with hands-on experience in performance marketing and SEO.
   </>,
   <>
-    Recently I&apos;ve built a payment recovery agent, run about 290 language model training runs,
-    and matched a standard vision transformer&apos;s lab accuracy with 25% fewer parameters. I focus
-    on software that <strong>works in the real world</strong>.
+    At <strong>Saktiware Technology</strong> (Aug 2026–present) I work as a{" "}
+    <strong>Software Developer</strong> on DIGIADIS, a digital signage platform spanning web,
+    mobile, Android TV and Raspberry Pi. At <strong>Diginik Solutions</strong> (Jun–Aug 2026)
+    I managed <strong>performance &amp; digital marketing</strong>, including the{" "}
+    <strong>Udyami Bharat Expo 2026</strong> campaign. Earlier I interned at{" "}
+    <strong>Corenest Tech / WriteBing</strong> (Apr–Jun 2026) in social media marketing.
   </>,
   <>
-    Final-year CS @ IIIT Pune (Class of 2027) · open to <strong>Junior AI/ML roles &amp; internships</strong>.
+    I work across <strong>frontend</strong>, <strong>backend</strong>, mobile and TV platforms,
+    using <strong>AI tools</strong> — Claude Code, ChatGPT, GitHub Copilot and
+    Gemini — while personally handling architecture decisions, debugging and quality assurance.
+  </>,
+  <>
+    On the marketing side I hold certifications in{" "}
+    <strong>Google Ads</strong>, <strong>GA4</strong>,{" "}
+    <strong>SEO (HubSpot)</strong> and <strong>AEO (HubSpot)</strong>, and work
+    with Google Search Console, Microsoft Clarity, Google Tag Manager, Brevo
+    and Mailchimp for data-driven growth.
   </>,
 ];
 
@@ -68,7 +80,7 @@ export default function AboutSection() {
         tl.to(
           words,
           {
-            color: "rgba(228, 222, 207, 1)",
+            color: "rgba(214, 222, 235, 1)",
             ease: "none",
             stagger: {
               each: 0.04,
@@ -94,7 +106,7 @@ export default function AboutSection() {
         const words = textColRef.current
           ? Array.from(textColRef.current.querySelectorAll<HTMLElement>(".reveal-word"))
           : [];
-        gsap.set(words, { color: "rgba(228, 222, 207, 1)" });
+        gsap.set(words, { color: "rgba(214, 222, 235, 1)" });
         gsap.set(terminalRef.current, { opacity: 1, y: 0, clearProps: "filter" });
       });
 
@@ -104,7 +116,7 @@ export default function AboutSection() {
         /* Words are immediately visible; terminal fades in once */
         if (textColRef.current) {
           const words = Array.from(textColRef.current.querySelectorAll<HTMLElement>(".reveal-word"));
-          gsap.set(words, { color: "rgba(228, 222, 207, 1)" });
+          gsap.set(words, { color: "rgba(214, 222, 235, 1)" });
         }
         if (terminalRef.current) {
           gsap.set(terminalRef.current, { opacity: 0 });
@@ -122,7 +134,7 @@ export default function AboutSection() {
       const words = textColRef.current
         ? Array.from(textColRef.current.querySelectorAll<HTMLElement>(".reveal-word"))
         : [];
-      gsap.set(words, { color: "rgba(228, 222, 207, 1)" });
+      gsap.set(words, { color: "rgba(214, 222, 235, 1)" });
       gsap.set(terminalRef.current, { opacity: 1, y: 0, clearProps: "filter" });
       window.dispatchEvent(new CustomEvent(MOTION_FAILED_EVENT));
     }
@@ -177,6 +189,28 @@ export default function AboutSection() {
                   <BioWords node={para} />
                 </p>
               ))}
+            </div>
+
+            {/* ---- Experience timeline ---- */}
+            <div className="about-experience">
+              <h3 className="about-experience-heading reveal-word">Experience</h3>
+              <div className="about-experience-list">
+                <div className="about-exp-item">
+                  <span className="about-exp-role reveal-word">Software Developer</span>
+                  <span className="about-exp-company reveal-word">Saktiware Technology</span>
+                  <span className="about-exp-date mono reveal-word">Aug 2026 – Present</span>
+                </div>
+                <div className="about-exp-item">
+                  <span className="about-exp-role reveal-word">Performance &amp; Digital Marketing Manager</span>
+                  <span className="about-exp-company reveal-word">Diginik Solutions</span>
+                  <span className="about-exp-date mono reveal-word">Jun 2026 – Aug 2026</span>
+                </div>
+                <div className="about-exp-item">
+                  <span className="about-exp-role reveal-word">Social Media Marketing Intern</span>
+                  <span className="about-exp-company reveal-word">Corenest Tech LLP / WriteBing</span>
+                  <span className="about-exp-date mono reveal-word">Apr 2026 – Jun 2026</span>
+                </div>
+              </div>
             </div>
           </div>
 
